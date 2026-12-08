@@ -99,7 +99,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 <div id="v-hovel">
   <div class="stage"><canvas id="map" aria-label="Your witch's hovel. Tap to walk around."></canvas>
     <div class="hud"><button id="hintBtn" class="pri">Lantern</button></div>
-    <div class="act" id="act" hidden><div class="face" id="actFace"></div><b id="actName"></b><button class="pri" id="actDo">Wave wand</button><button id="actLater">Not yet</button></div></div>
+</div>
   <p class="status" id="status"></p>
   <main class="wrap"><section><details id="quick"><summary id="quickSum">Quick list</summary><p class="sub">In a hurry? Shoo things from here without walking.</p><div class="list" id="today"></div></details></section></main>
 </div>
@@ -119,6 +119,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 <nav><button data-v="hovel" aria-current="true">Hovel</button><button data-v="chores">Chores</button><button data-v="pip">Pip</button></nav>
 
 
+<div class="sheet" id="encS"><div class="enc" id="enc" role="dialog" aria-modal="true"></div></div>
 <div class="sheet" id="sheet"><form id="form">
   <h2 id="fTitle">New chore</h2>
   <label>Chore<input id="fName" required maxlength="40" placeholder="Wash the dishes"></label>
@@ -206,7 +207,7 @@ function moodOf(){if(!S.lastDone)return 0;const g=diff(S.lastDone,today());retur
 const MOODS=[['Cozy','is curled up by the fire, toasty and pleased with you.'],['Content','is humming to itself. All is well.'],['A bit dusty','sneezed. A little Grime is creeping in, no rush.'],['Sleepy and dusty','is napping under a light layer of dust. One small chore will perk it right up.']];
 function streakShown(){const s=S.streak;if(!s.last)return 0;const g=diff(s.last,today());if(g<=1)return s.n;if(S.shields>=g-1)return s.n;return 0}
 
-function monSVG(kind,ex){const k=KINDS[kind]||KINDS.other,c=k.c;ex=ex||'sneak';let x='';
+function monSVG(kind,ex){const k=KINDS[kind]||KINDS.other,c='#2a2430';ex=ex||'sneak';let x='';
  if(k.f==='horn')x='<path d="M20 15l-3-10 9 7zM44 15l3-10-9 7z" fill="#7a6250"/>';
  if(k.f==='ear')x='<path d="M11 27L4 14l14 6zM53 27l7-13-14 6z" fill="'+c+'"/>';
  if(k.f==='bub')x='<circle cx="50" cy="8" r="5" fill="#fff" opacity=".85"/><circle cx="58" cy="18" r="3" fill="#fff" opacity=".75"/><circle cx="12" cy="10" r="3.5" fill="#fff" opacity=".75"/>';
@@ -215,10 +216,10 @@ function monSVG(kind,ex){const k=KINDS[kind]||KINDS.other,c=k.c;ex=ex||'sneak';l
  if(k.f==='fuzz')x='<g fill="'+c+'"><circle cx="9" cy="26" r="5"/><circle cx="55" cy="26" r="5"/><circle cx="20" cy="10" r="5"/><circle cx="44" cy="10" r="5"/></g>';
  const bottom=k.f==='ghost'?'v18c0 3-3 4-5 2l-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4c-2 2-5 1-5-2V34':'v12c0 6-5 10-12 10H20c-7 0-12-4-12-10V34';
  let face;
- if(ex==='glee')face='<path d="M17 33q6-8 12 0M35 33q6-8 12 0" stroke="#1d1d24" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M23 40q9 12 18 0z" fill="#1d1d24"/><path d="M27 45q5 4 10 0q-5-3-10 0z" fill="#ef7f95"/>';
- else if(ex==='startle')face='<ellipse cx="23" cy="31" rx="8" ry="9" fill="#fff"/><ellipse cx="41" cy="31" rx="8" ry="9" fill="#fff"/><circle cx="23" cy="31" r="2.6" fill="#1d1d24"/><circle cx="41" cy="31" r="2.6" fill="#1d1d24"/><ellipse cx="32" cy="45" rx="3.5" ry="4.5" fill="#1d1d24"/><path d="M54 14c0 4 3 6 3 9a3 3 0 0 1-6 0c0-3 3-5 3-9z" fill="#9fd3e6"/>';
- else face='<ellipse cx="24" cy="32" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="40" cy="32" rx="6.5" ry="7.5" fill="#fff"/><circle cx="26.5" cy="33" r="4.2" fill="#1d1d24"/><circle cx="42.5" cy="33" r="4.2" fill="#1d1d24"/><circle cx="28" cy="31.2" r="1.6" fill="#fff"/><circle cx="44" cy="31.2" r="1.6" fill="#fff"/><path d="M27 43q5 4.5 10 0" stroke="#1d1d24" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
- return '<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'<path d="M32 8c14 0 24 11 24 26'+bottom+'C8 19 18 8 32 8z" fill="'+c+'"/><path d="M32 8c14 0 24 11 24 26v4C50 22 40 16 26 16 18 16 12 20 9 26 12 16 21 8 32 8z" fill="#fff" opacity=".25"/>'+
+ if(ex==='glee')face='<path d="M17 33q6-8 12 0M35 33q6-8 12 0" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M23 40q9 12 18 0z" fill="#e8708a"/><path d="M27 45q5 4 10 0q-5-3-10 0z" fill="#ffc2cf"/>';
+ else if(ex==='startle')face='<ellipse cx="23" cy="31" rx="8" ry="9" fill="#fff"/><ellipse cx="41" cy="31" rx="8" ry="9" fill="#fff"/><circle cx="23" cy="31" r="2.6" fill="#1d1d24"/><circle cx="41" cy="31" r="2.6" fill="#1d1d24"/><ellipse cx="32" cy="45" rx="3.5" ry="4.5" fill="#e8708a"/><path d="M54 14c0 4 3 6 3 9a3 3 0 0 1-6 0c0-3 3-5 3-9z" fill="#9fd3e6"/>';
+ else face='<ellipse cx="24" cy="32" rx="6.5" ry="7.5" fill="#fff"/><ellipse cx="40" cy="32" rx="6.5" ry="7.5" fill="#fff"/><circle cx="26.5" cy="33" r="4.2" fill="#1d1d24"/><circle cx="42.5" cy="33" r="4.2" fill="#1d1d24"/><circle cx="28" cy="31.2" r="1.6" fill="#fff"/><circle cx="44" cy="31.2" r="1.6" fill="#fff"/><path d="M27 43q5 4.5 10 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'<path d="M32 8c14 0 24 11 24 26'+bottom+'C8 19 18 8 32 8z" fill="'+c+'"/><path d="M32 8c14 0 24 11 24 26v4C50 22 40 16 26 16 18 16 12 20 9 26 12 16 21 8 32 8z" fill="#fff" opacity=".12"/>'+
  '<ellipse cx="15" cy="41" rx="4.5" ry="2.8" fill="#f29aa8" opacity=".75"/><ellipse cx="49" cy="41" rx="4.5" ry="2.8" fill="#f29aa8" opacity=".75"/>'+face+'</svg>'}
 function ingSVG(k){const c=ING[k].c;
  if(k==='moonmint')return '<svg viewBox="0 0 40 40"><path d="M20 36C8 30 6 16 20 4c14 12 12 26 0 32z" fill="'+c+'"/><path d="M20 34V10" stroke="#2f4a36" stroke-width="2"/></svg>';
@@ -359,7 +360,7 @@ function drawLurker(m,t){const c=cs,X=m.x*c,Y=m.y*c,g=glee[m.c.id]>t,pp=pops[m.c
  else if(!isNear&&(m===mons[0]||hint&&hint.m===m)){ctx.globalAlpha=.6+.4*Math.sin(t/200);ctx.fillStyle='#fff7b0';ctx.font='800 '+c*.8+'px Fredoka';ctx.textAlign='center';ctx.fillText('!',X,Y-c*1.9+Math.sin(t/180)*c*.15);ctx.textAlign='start';ctx.globalAlpha=1}}
 
 /* ---------- the clean-up show: wand, sparkles, startled hop, scurry ---------- */
-function runnerStep(r,t,dt){const c=cs,e=t-r.t0;
+function runnerStep(r,t,dt){const c=cs,e=t-r.t0;if(r.ph===9){if(e>1400)r.done=1;return}
  if(r.ph===0){if(e%70<dt)for(let k=0;k<2;k++){const a=Math.random()*7;parts.push({x:W.x+W.face*.55+Math.cos(a)*.1,y:W.y-.9,vx:(r.x-W.x)/600+Math.cos(a)*.0012,vy:(r.y-W.y+.8)/600+Math.sin(a)*.0012,life:600,r:.07,col:k?'#fff7b0':'#f2b84b',star:1})}
   const per=750/r.n;for(let i=0;i<r.n;i++){if(!r.gone[i]&&e>350+i*per){r.gone[i]=1;const o=itemPos(r.kind,i,r.n);sparkle(r.x+o[0],r.y+o[1])}}
   if(e>350+r.n*per+150){r.ph=1;r.t1=t;W.cast=0;sparkle(r.x,r.y,1)}}
@@ -369,7 +370,7 @@ function runnerStep(r,t,dt){const c=cs,e=t-r.t0;
   const[tx,ty]=r.path[0],dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy),sp=.011*dt;if(Math.abs(dx)>.02)r.face=dx>0?1:-1;
   if(d<=sp){r.x=tx;r.y=ty;r.path.shift()}else{r.x+=dx/d*sp;r.y+=dy/d*sp}if(Math.random()<.25)parts.push({x:r.x,y:r.y+.15,vx:-r.face*.0006,vy:-.0004,life:350,r:.08,col:'rgba(240,230,210,.7)'})}
  else if(t-r.t3>380)r.done=1}
-function drawRunner(r,t){const c=cs,X=r.x*c,Y=r.y*c;if(r.ph===0){drawMon(r.kind,'startle',X,Y+c*.22-c*.3,c*1.5,1,Y+c*.02);drawMess(r.kind,r.x,r.y,r.n,t,i=>r.gone[i]);return}
+function drawRunner(r,t){const c=cs,X=r.x*c,Y=r.y*c;if(r.ph===9){const k=(t-r.t0)/1400;ctx.globalAlpha=Math.max(0,1-Math.max(0,k-.5)*2);drawMon(r.kind,'glee',X,Y+c*.2-Math.abs(Math.sin(t/130))*c*.35-Math.max(0,k-.5)*c,c*1.5,1);drawMess(r.kind,r.x,r.y,r.n,t);ctx.globalAlpha=1;return}if(r.ph===0){drawMon(r.kind,'startle',X,Y+c*.22-c*.3,c*1.5,1,Y+c*.02);drawMess(r.kind,r.x,r.y,r.n,t,i=>r.gone[i]);return}
  if(r.ph===1){const k=(t-r.t1)/650,hop=Math.sin(Math.min(1,k*1.6)*Math.PI)*c*1.1,sq=k>.62?1+Math.sin((k-.62)*25)*.08:1;drawMon(r.kind,'startle',X,Y+c*.2-hop,c*1.5*sq,1);
   ctx.fillStyle='#fff7b0';ctx.font='800 '+c*.9+'px Fredoka';ctx.textAlign='center';ctx.fillText('!',X,Y-c*1.5-hop);ctx.textAlign='start';circ(X+c*.55,Y-c*.9-hop,c*.1,'#9fd3e6');return}
  const s=r.ph===3?Math.max(0,1-(t-r.t3)/380):1,bob=Math.abs(Math.sin(t/55))*c*.18;drawMon(r.kind,'startle',X,Y+c*.2-bob,c*1.1*s,r.face)}
@@ -441,16 +442,19 @@ function dragStep(t){if(!drag||!drag.moved||t-drag.lt<110)return;drag.lt=t;const
 $('hintBtn').onclick=()=>{const m=nearest();if(!m){bubble={text:'No Grime anywhere! Let us just enjoy the fire.',until:performance.now()+3500};return}
  hint={m,path:pathTo(Math.floor(W.x),Math.floor(W.y),Math.floor(m.ax),Math.floor(m.ay))||[],until:performance.now()+6000};bubble={text:'Follow the glow!',until:performance.now()+2000}};
 
-function showAct(){const a=$('act');if(!near){a.hidden=true;$('hintBtn').hidden=false;return}
- $('actName').textContent=near.c.name;$('actFace').innerHTML=monSVG(near.kind,'sneak');a.hidden=false;$('hintBtn').hidden=true}
+const FLAVOR={dishes:'bursts out of the dirty dishes!',laundry:'flaps up out of the laundry pile!',trash:'climbs out of the trash, giggling!',floors:'scuttles out of the crumbs!',bathroom:'oozes out of the tub grime!',tidy:'pops up out of the clutter!',dust:'puffs out of a dust bunny!',bed:'pops out of the rumpled blankets!',plants:'peeks out from the droopy leaves!',kitchen:'slides out of the sticky mess!',other:'wobbles out of the mess!'};
+function showAct(){if(!near){$('encS').classList.remove('on');return}const m=near,c=m.c,late=diff(c.next,today());
+ $('enc').innerHTML='<div class="big">'+monSVG(m.kind,'startle')+'</div><p class="what">A Grime '+esc(FLAVOR[m.kind]||FLAVOR.other)+'</p><p><b>'+esc(c.name)+'</b></p><p class="sub" style="margin:0">'+(late>0?'It has been lurking for '+late+(late===1?' day':' days')+'.':'It showed up today.')+'</p>'+
+ '<div class="acts"><button class="pri" id="eDid">I did it!</button><button id="eTmr">Tomorrow, I promise</button><button id="eNah" style="background:none">...nah</button></div>';
+ $('encS').classList.add('on');$('eDid').onclick=()=>{$('encS').classList.remove('on');setTimeout(()=>clean(m),180)};$('eTmr').onclick=()=>tomorrow(m);$('eNah').onclick=()=>putOff(m)}
+$('encS').addEventListener('click',e=>{if(e.target===$('encS')&&near){snooze[near.c.id]=1;near=null;showAct()}});
+function tomorrow(m){const t=performance.now();runners.push({kind:m.kind,x:m.x,y:m.y,n:m.n,room:m.room,gone:{},ph:9,t0:t,face:1});m.c.next=addD(today(),1);m.c.put=(m.c.put||0)+1;near=null;showAct();save();bubble={text:'It says "fiiine, tomorrow."',until:t+2500}}
 function clean(m){if(!m)return;const t=performance.now();W.cast=1;W.path=[];W.face=m.x>=W.x?1:-1;
  runners.push({kind:m.kind,x:m.x,y:m.y,n:m.n,room:m.room,gone:{},ph:0,t0:t,face:1});
  const res=banish(m.c.id);near=null;showAct();
  setTimeout(()=>{floats.push({text:'+'+res.xp+' xp',x:m.x,y:m.y-1,t0:performance.now(),col:'#f2b84b'});
   Object.entries(res.got).forEach(([k,n],i)=>floats.push({text:'+'+n+' '+ING[k].n,x:m.x,y:m.y-.2+i*.7,t0:performance.now()+150*(i+1),col:ING[k].c}));P.happy=performance.now()+1400},1100)}
-function putOff(m){if(!m)return;const t=performance.now();m.c.put=(m.c.put||0)+1;glee[m.c.id]=t+1700;dropIn[m.c.id]=t;snooze[m.c.id]=1;near=null;showAct();save()}
-$('actDo').onclick=()=>clean(near);
-$('actLater').onclick=()=>putOff(near);
+function putOff(m){if(!m)return;$('encS').classList.remove('on');const t=performance.now();m.c.put=(m.c.put||0)+1;glee[m.c.id]=t+1700;dropIn[m.c.id]=t;snooze[m.c.id]=1;near=null;showAct();save()}
 
 /* ---------- lists and panels ---------- */
 function render(){const t=today(),lv=level(S.fam.xp),md=moodOf();buildMons();
