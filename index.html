@@ -33,7 +33,7 @@ header{background:var(--moss);color:#f3f6ea}
 .bar i{display:block;height:100%;background:var(--honey);border-radius:9px;transition:width .6s}
 .ghost{background:rgba(255,255,255,.14);color:#f3f6ea;padding:0 12px}
 .stage{max-width:640px;margin:0 auto;position:relative;background:#2f4a36}
-#map{display:block;width:100%;height:min(calc(100svh - 150px),150vw);min-height:360px;touch-action:manipulation}
+#map{display:block;width:100%;height:min(calc(100svh - 150px),150vw);min-height:360px;touch-action:none;user-select:none;-webkit-user-select:none}
 .hud{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
 .hud button{background:rgba(31,42,32,.82);color:#f7efd2;border-radius:99px;font-family:Fredoka;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .hud .pri{background:var(--honey);color:#2a1d05}
@@ -278,7 +278,7 @@ function roomAt(x,y){for(const k in ROOMS){const r=ROOMS[k];if(x>=r.x&&x<r.x+r.w
 function bfs(sx,sy){const d=new Int16Array(GW*GH).fill(-1),pv=new Int32Array(GW*GH).fill(-1),q=[sy*GW+sx];d[q[0]]=0;
  for(let i=0;i<q.length;i++){const c=q[i],x=c%GW,y=(c/GW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(B(nx,ny))continue;const n=ny*GW+nx;if(d[n]<0){d[n]=d[c]+1;pv[n]=c;q.push(n)}}}return{d,pv}}
 function pathTo(sx,sy,tx,ty){const{d,pv}=bfs(sx,sy);let t=ty*GW+tx;if(d[t]<0)return null;const p=[];while(t!==sy*GW+sx&&t>=0){p.push([t%GW,(t/GW)|0]);t=pv[t]}return p.reverse()}
-function nearestFree(x,y){x=Math.floor(x);y=Math.floor(y);if(!B(x,y))return[x,y];for(let r=1;r<6;r++)for(const dy of[r,0,-r,...Array.from({length:2*r-1},(_,i)=>i-r+1)])for(let dx=-r;dx<=r;dx++)if(!B(x+dx,y+dy))return[x+dx,y+dy];return[11,20]}
+function nearestFree(x,y){const fx=Math.floor(x),fy=Math.floor(y);if(!B(fx,fy))return[fx,fy];let best=[11,20],bd=1e9;for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const cx=fx+dx,cy=fy+dy;if(B(cx,cy))continue;const d=Math.hypot(cx+.5-x,cy+.5-y);if(d<bd){bd=d;best=[cx,cy]}}return best}
 
 const cv=$('map'),ctx=cv.getContext('2d');
 const W={x:11.5,y:20.5,path:[],face:1,cast:0},P={x:10.5,y:21.5};
@@ -292,7 +292,7 @@ function buildMons(){const t=today(),cnt={},used={};mons=[];
  S.chores.filter(c=>c.next<=t).sort((a,b)=>a.next<b.next?-1:1).forEach(c=>{const kind=KINDS[c.kind]?c.kind:'other',a=ANCHOR[kind],rk=ROOMS[c.room]?c.room:a[0];let x,y;
   if(rk===a[0]){const n=cnt[kind]=(cnt[kind]||0)+1;x=a[1]+(n-1)*1.1*(a[1]>18?-1:1);y=a[2]}
   else{const r=ROOMS[rk];used[rk]=(used[rk]||0)+1;const s=r.spots[(used[rk]-1)%r.spots.length];x=s[0]+.5;y=s[1]+.5}
-  mons.push({c,kind,x,y,room:rk,n:pileOf(c),seed:Math.random()*6})})}
+  const ap=nearestFree(x,y+.6);mons.push({c,kind,x,y,ax:ap[0]+.5,ay:ap[1]+.5,room:rk,n:pileOf(c),seed:Math.random()*6})})}
 function resize(){dpr=Math.min(window.devicePixelRatio||1,2);const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;VWpx=w;VHpx=h;cs=w/VW;VH=h/cs;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ro=new ResizeObserver(resize);ro.observe(cv);
@@ -363,7 +363,7 @@ function runnerStep(r,t,dt){const c=cs,e=t-r.t0;
  if(r.ph===0){if(e%70<dt)for(let k=0;k<2;k++){const a=Math.random()*7;parts.push({x:W.x+W.face*.55+Math.cos(a)*.1,y:W.y-.9,vx:(r.x-W.x)/600+Math.cos(a)*.0012,vy:(r.y-W.y+.8)/600+Math.sin(a)*.0012,life:600,r:.07,col:k?'#fff7b0':'#f2b84b',star:1})}
   const per=750/r.n;for(let i=0;i<r.n;i++){if(!r.gone[i]&&e>350+i*per){r.gone[i]=1;const o=itemPos(r.kind,i,r.n);sparkle(r.x+o[0],r.y+o[1])}}
   if(e>350+r.n*per+150){r.ph=1;r.t1=t;W.cast=0;sparkle(r.x,r.y,1)}}
- else if(r.ph===1){if(t-r.t1>650){r.ph=2;const s=nearestFree(r.x,r.y+1),ex=ROOMS[r.room].exit;r.path=(pathTo(s[0],s[1],ex[0],ex[1])||[]).map(p=>[p[0]+.5,p[1]+.5]);r.path.unshift([s[0]+.5,s[1]+.5]);
+ else if(r.ph===1){if(t-r.t1>650){r.ph=2;const s=nearestFree(r.x,r.y+.6),ex=ROOMS[r.room].exit;r.path=(pathTo(s[0],s[1],ex[0],ex[1])||[]).map(p=>[p[0]+.5,p[1]+.5]);r.path.unshift([s[0]+.5,s[1]+.5]);
    if(ROOMS[r.room].chimney)r.path.push([12.5,13.2]);else{const h=ROOMS[r.room].hole;r.path.push([h[0]+.5+(h[2]>0?.3:-.3),h[1]+.5])}}}
  else if(r.ph===2){if(!r.path.length){r.ph=3;r.t3=t;if(ROOMS[r.room].chimney)for(let i=0;i<18;i++)parts.push({x:r.x+(Math.random()-.5)*.6,y:r.y-.3,vx:(Math.random()-.5)*.001,vy:-.002-Math.random()*.002,life:900,r:.15+Math.random()*.15,col:'rgba(70,64,60,.7)'});return}
   const[tx,ty]=r.path[0],dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy),sp=.011*dt;if(Math.abs(dx)>.02)r.face=dx>0?1:-1;
@@ -408,11 +408,11 @@ function drawBubble(){if(!bubble)return;const c=cs,txt=bubble.text,fs=15;ctx.set
 function drawHint(t){if(!hint)return;const c=cs;for(let i=0;i<hint.path.length;i++){const[x,y]=hint.path[i];const a=.35+.65*Math.max(0,Math.sin(t/160-i*.5));circ((x+.5)*c,(y+.5)*c,c*.14,'rgba(255,236,140,'+a+')')}}
 
 let lastT=performance.now();
-function step(t){const dt=Math.min(50,t-lastT);lastT=t;const busy=runners.some(r=>r.ph===0);
+function step(t){const dt=Math.min(50,t-lastT);lastT=t;dragStep(t);const busy=runners.some(r=>r.ph===0);
  if(!busy&&W.path.length){const[nx,ny]=W.path[0],tx=nx+.5,ty=ny+.5,dx=tx-W.x,dy=ty-W.y,d=Math.hypot(dx,dy),sp=.0065*dt;
   if(Math.abs(dx)>.01)W.face=dx>0?1:-1;if(d<=sp){W.x=tx;W.y=ty;W.path.shift()}else{W.x+=dx/d*sp;W.y+=dy/d*sp}lastAct=t}
  const pdx=W.x-W.face*.9-P.x,pdy=W.y+.6-P.y;P.x+=pdx*Math.min(1,dt*.004);P.y+=pdy*Math.min(1,dt*.004);
- let nn=null,bd=2.3;for(const m of mons){const d=Math.hypot(m.x-W.x,m.y-(W.y-.3));if(d>3.4)delete snooze[m.c.id];if(d<bd&&!snooze[m.c.id]){bd=d;nn=m}}
+ let nn=null,bd=2.3;for(const m of mons){const d=Math.min(Math.hypot(m.x-W.x,m.y-(W.y-.3)),Math.hypot(m.ax-W.x,m.ay-W.y)*2.5);if(d>3.6)delete snooze[m.c.id];if(d<bd&&!snooze[m.c.id]){bd=d;nn=m}}
  if(busy)nn=null;if(nn!==near){if(nn&&!pops[nn.c.id])pops[nn.c.id]=t;if(!nn&&near)delete pops[near.c.id];near=nn;showAct()}
  for(const r of runners)runnerStep(r,t,dt);runners=runners.filter(r=>!r.done);
  if(hint&&t>hint.until)hint=null;if(bubble&&t>bubble.until)bubble=null;
@@ -426,14 +426,20 @@ function step(t){const dt=Math.min(50,t-lastT);lastT=t;const busy=runners.some(r
 function drawArrow(t){const m=arrowM;if(!m||near)return;ctx.setTransform(dpr,0,0,dpr,0,0);const sx=(m.x-cam.x)*cs+VWpx/2,sy=(m.y-.4-cam.y)*cs+VHpx/2,pad=26;
  if(sx>pad&&sx<VWpx-pad&&sy>pad&&sy<VHpx-pad)return;const cx=VWpx/2,cy=VHpx/2,a=Math.atan2(sy-cy,sx-cx),k=Math.min((cx-pad)/Math.abs(Math.cos(a)||1e-6),(cy-pad)/Math.abs(Math.sin(a)||1e-6)),X=cx+Math.cos(a)*k,Y=cy+Math.sin(a)*k,pu=1+.12*Math.sin(t/180);
  ctx.save();ctx.translate(X,Y);ctx.rotate(a);ctx.scale(pu,pu);ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-8,-11);ctx.lineTo(-3,0);ctx.lineTo(-8,11);ctx.closePath();ctx.fillStyle='#f2b84b';ctx.strokeStyle='rgba(31,42,32,.7)';ctx.lineWidth=3;ctx.stroke();ctx.fill();ctx.restore()}
-function nearest(){const{d}=bfs(Math.floor(W.x),Math.floor(W.y));let best=null,bd=1e9;for(const m of mons){const fx=nearestFree(m.x,m.y+1);const v=d[fx[1]*GW+fx[0]];if(v>=0&&v<bd){bd=v;best=m}}return best}
+function nearest(){const{d}=bfs(Math.floor(W.x),Math.floor(W.y));let best=null,bd=1e9;for(const m of mons){const v=d[Math.floor(m.ay)*GW+Math.floor(m.ax)];if(v>=0&&v<bd){bd=v;best=m}}return best}
 const NUDGE=['I hear clattering in the {r}...','Something is giggling in the {r}.','Psst. The {r} smells like Grime.','I think I saw eyes in the {r}!'];
 function nudgeLine(m){const here=roomAt(Math.floor(W.x),Math.floor(W.y))===m.room;return here?'It is right around here somewhere...':NUDGE[Math.floor(Math.random()*NUDGE.length)].replace('{r}',ROOMS[m.room].n.toLowerCase())}
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();const gx=(e.clientX-r.left-r.width/2)/cs+cam.x,gy=(e.clientY-r.top-r.height/2)/cs+cam.y;
- let tx,ty;const hit=mons.find(m=>Math.hypot(m.x-gx,m.y-.3-gy)<1.2);if(hit){delete snooze[hit.c.id];[tx,ty]=nearestFree(hit.x,hit.y+1)}else[tx,ty]=nearestFree(gx,gy);
- const p=pathTo(Math.floor(W.x),Math.floor(W.y),tx,ty);if(p)W.path=p;bubble=null;lastAct=performance.now()});
+let drag=null;
+function toWorld(sx,sy){const r=cv.getBoundingClientRect();return[(sx-r.left-r.width/2)/cs+cam.x,(sy-r.top-r.height/2)/cs+cam.y]}
+function walkTo(tx,ty){const p=pathTo(Math.floor(W.x),Math.floor(W.y),tx,ty);if(p)W.path=p;bubble=null;lastAct=performance.now()}
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const[gx,gy]=toWorld(e.clientX,e.clientY);drag={sx:e.clientX,sy:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,lt:0};
+ const hit=mons.find(m=>Math.hypot(m.x-gx,m.y-.5-gy)<1.4);if(hit){delete snooze[hit.c.id];drag=null;walkTo(Math.floor(hit.ax),Math.floor(hit.ay));return}
+ const f=nearestFree(gx,gy);walkTo(f[0],f[1])});
+cv.addEventListener('pointermove',e=>{if(!drag)return;drag.sx=e.clientX;drag.sy=e.clientY;if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>10)drag.moved=true});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,()=>{drag=null}));
+function dragStep(t){if(!drag||!drag.moved||t-drag.lt<110)return;drag.lt=t;const[gx,gy]=toWorld(drag.sx,drag.sy);const f=nearestFree(gx,gy);const last=W.path[W.path.length-1];if(!last||last[0]!==f[0]||last[1]!==f[1])walkTo(f[0],f[1])}
 $('hintBtn').onclick=()=>{const m=nearest();if(!m){bubble={text:'No Grime anywhere! Let us just enjoy the fire.',until:performance.now()+3500};return}
- const fx=nearestFree(m.x,m.y+1);hint={m,path:pathTo(Math.floor(W.x),Math.floor(W.y),fx[0],fx[1])||[],until:performance.now()+6000};bubble={text:'Follow the glow!',until:performance.now()+2000}};
+ hint={m,path:pathTo(Math.floor(W.x),Math.floor(W.y),Math.floor(m.ax),Math.floor(m.ay))||[],until:performance.now()+6000};bubble={text:'Follow the glow!',until:performance.now()+2000}};
 
 function showAct(){const a=$('act');if(!near){a.hidden=true;$('hintBtn').hidden=false;return}
  $('actName').textContent=near.c.name;$('actFace').innerHTML=monSVG(near.kind,'sneak');a.hidden=false;$('hintBtn').hidden=true}
@@ -449,7 +455,7 @@ $('actLater').onclick=()=>putOff(near);
 /* ---------- lists and panels ---------- */
 function render(){const t=today(),lv=level(S.fam.xp),md=moodOf();buildMons();
  $('title').textContent=S.witch?S.witch+"'s Hovel":'The Hovel';$('lvl').textContent='Lv '+lv.L;$('xpbar').style.width=Math.round(lv.into/lv.need*100)+'%';
- const st=streakShown();$('status').textContent=(mons.length?mons.length+' Grime lurking. Tap anywhere to walk, or light the Lantern for a hint.':'The hovel is Grime-free. Lovely.')+' Streak: '+st+(st===1?' day':' days')+(S.shields?' · Shields: '+S.shields:'');
+ const st=streakShown();$('status').textContent=(mons.length?mons.length+' Grime lurking. Tap or drag to walk, or light the Lantern for a hint.':'The hovel is Grime-free. Lovely.')+' Streak: '+st+(st===1?' day':' days')+(S.shields?' · Shields: '+S.shields:'');
  const due=S.chores.filter(c=>c.next<=t).sort((a,b)=>a.next<b.next?-1:1);
  $('quickSum').textContent='Quick list ('+due.length+')';
  $('today').innerHTML=due.length?due.map(c=>{const k=KINDS[c.kind]||KINDS.other,late=diff(c.next,t);return '<div class="mon">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+(late>0?late+'d':'today')+'</span></div><button class="pri" data-ban="'+c.id+'">'+(c.every?'Shoo':'Banish')+'</button></div>'}).join(''):'<div class="empty">Nothing lurking right now.</div>';
