@@ -98,7 +98,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 
 <div id="v-hovel">
   <div class="stage"><canvas id="map" aria-label="Your witch's hovel. Tap to walk around."></canvas>
-    <div class="hud"><button id="hintBtn" class="pri">Lantern</button></div>
+    <div class="hud"><button id="grimeBtn">Grimes!</button><button id="hintBtn" class="pri">Lantern</button></div>
 </div>
   <p class="status" id="status"></p>
   <main class="wrap"><section><details id="quick"><summary id="quickSum">Quick list</summary><p class="sub">In a hurry? Shoo things from here without walking.</p><div class="list" id="today"></div></details></section></main>
@@ -492,6 +492,7 @@ cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]
 cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>10)setZoom(pinch.vw*pinch.d/d);return}if(!drag)return;drag.sx=e.clientX;drag.sy=e.clientY;if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>10)drag.moved=true});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;drag=null}));cv.addEventListener('lostpointercapture',()=>{drag=null});
 function dragStep(t){if(!drag||!drag.moved||t-drag.lt<110)return;drag.lt=t;const[gx,gy]=toWorld(drag.sx,drag.sy);const f=nearestFree(gx,gy);const last=W.path[W.path.length-1];if(!last||last[0]!==f[0]||last[1]!==f[1])walkTo(f[0],f[1])}
+$('grimeBtn').onclick=()=>{const t=today();S.chores.forEach(c=>{c.next=addD(t,-Math.floor(Math.random()*4))});snooze={};save();const n=S.chores.length;bubble={text:'Eek! '+n+' Grime just snuck in!',until:performance.now()+3000}};
 $('hintBtn').onclick=()=>{const m=nearest();if(!m){bubble={text:'No Grime anywhere! Let us just enjoy the fire.',until:performance.now()+3500};return}
  hint={m,path:pathTo(Math.floor(W.x),Math.floor(W.y),Math.floor(m.ax),Math.floor(m.ay))||[],until:performance.now()+6000};bubble={text:'Follow the glow!',until:performance.now()+2000}};
 
