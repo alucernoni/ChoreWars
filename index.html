@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hedge Witch Chores</title>
-<meta name="claude:search" content="A cozy chore game for your phone. You play a hedge witch: each chore is a little Grime monster you banish, earning ingredients to bake treats and brew potions for a leafy familiar that levels up and learns tricks. Like a gentle habit tracker or a virtual pet that never dies; neglect just makes the cottage dusty.">
+<meta name="claude:search" content="A cozy little phone game for doing chores. You walk a hedge witch around her cottage by tapping; Grime monsters lurk in each room and jump out when you get close, and shooing one means the real chore is done. A leafy familiar follows you, nudges you toward what needs doing, eats treats you bake from ingredients, and learns tricks. Like a top-down cozy adventure crossed with a habit tracker.">
 <meta name="theme-color" content="#2f4a36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cozy, gentle, a little silly; never guilt.
-   IDEA: a hedge witch's cottage hearth, with a bestiary of chore monsters.
-   PICTURE: the familiar in its hearth nook, getting dusty or glowing.
+   IDEA: a top-down peek into a hedge witch's hovel, like a tiny handheld adventure.
+   PICTURE: the hovel map itself, with the witch, Pip and lurking Grime.
    COLOUR and TYPE: moss green field, honey and rose accents; Fredoka + Nunito.
-   LAYOUT: phone first, scene on top, today's monsters below, tab bar at the bottom. */
-:root{color-scheme:light dark;--bg:light-dark(#eef2e2,#131b15);--ink:light-dark(#1f2a20,#e8eedc);--card:light-dark(#fbfcf6,#1d2920);--line:light-dark(#d6dfc6,#2c3b2f);--mute:light-dark(#5c6b58,#9fb09a);--moss:#2f4a36;--honey:#f2b84b;--rose:#e8708a;--leaf:#7cbf6a}
+   LAYOUT: phone first, slim status bar, map fills the screen, tab bar at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#eef2e2,#131b15);--ink:light-dark(#1f2a20,#e8eedc);--card:light-dark(#fbfcf6,#1d2920);--line:light-dark(#d6dfc6,#2c3b2f);--mute:light-dark(#5c6b58,#9fb09a);--moss:#2f4a36;--honey:#f2b84b;--rose:#e8708a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -25,24 +25,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pri{background:var(--honey);color:#2a1d05}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 header{background:var(--moss);color:#f3f6ea}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 6px;max-width:640px;margin:0 auto}
-.top h1{font-size:22px}.top small{opacity:.75;font-size:13px}
-.scene{max-width:640px;margin:0 auto;position:relative}
-.scene svg{display:block;width:100%;height:auto}
-.stats{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 16px;max-width:640px;margin:0 auto}
-.chip{background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap}
-.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;flex:1 1 120px;align-self:center}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px;max-width:640px;margin:0 auto}
+.top h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top small{opacity:.75;font-size:12px;display:block}
+.top .grow{flex:1}
+.chip{background:rgba(255,255,255,.12);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;width:70px}
 .bar i{display:block;height:100%;background:var(--honey);border-radius:9px;transition:width .6s}
-.mood{padding:0 16px;max-width:640px;margin:0 auto;font-size:15px;opacity:.9}
-section{padding:22px 0 6px}
-section h2{font-size:24px;margin-bottom:4px}
+.ghost{background:rgba(255,255,255,.14);color:#f3f6ea;padding:0 12px}
+.stage{max-width:640px;margin:0 auto;position:relative;background:#2f4a36}
+#map{display:block;width:100%;aspect-ratio:2/3;touch-action:manipulation;max-height:calc(100svh - 140px);object-fit:contain}
+.hud{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.hud button{background:rgba(31,42,32,.82);color:#f7efd2;border-radius:99px;font-family:Fredoka;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.hud .pri{background:var(--honey);color:#2a1d05}
+.status{max-width:640px;margin:0 auto;padding:8px 16px 0;font-size:14px;color:var(--mute)}
+section{padding:20px 0 6px}
+section h2{font-size:22px;margin-bottom:4px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
 .list{display:grid;gap:10px}
-.mon{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
-.mon svg{width:56px;height:56px}
+.mon{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;color:var(--ink)}
+.mon svg{width:52px;height:52px}
 .mon b{display:block;font-size:16px}.mon span{color:var(--mute);font-size:13px}
-.mon.poof{animation:poof .55s ease-in forwards}
-@keyframes poof{40%{transform:scale(1.06) rotate(-2deg)}100%{transform:scale(.6);opacity:0}}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:18px;text-align:center;color:var(--mute)}
 details summary{cursor:pointer;font-weight:800;padding:10px 0;color:var(--mute)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -52,15 +54,21 @@ details summary{cursor:pointer;font-weight:800;padding:10px 0;color:var(--mute)}
 .rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
 .rec span{color:var(--mute);font-size:13px;display:block}
 button:disabled{opacity:.45;cursor:default}
+.nook{border-radius:20px;overflow:hidden;margin-top:6px}.nook svg{display:block;width:100%;height:auto}
 .trick{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.day{min-width:44px;padding:0 10px}.day[aria-pressed=true]{background:var(--honey);color:#2a1d05}
 .trick.locked{color:var(--mute)}
+.day{min-width:44px;padding:0 10px}.day[aria-pressed=true]{background:var(--honey);color:#2a1d05}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;max-width:180px;background:none;border-radius:12px;font-family:Fredoka;font-weight:600;font-size:16px}
 nav button[aria-current=true]{background:var(--line)}
 .sheet{position:fixed;inset:0;background:rgba(10,16,11,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
-.sheet form{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:92vh;overflow:auto}
+.sheet form,.enc{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:92vh;overflow:auto}
+.enc{text-align:center;justify-items:center}
+.enc .big{width:132px;height:132px;animation:jump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{0%{transform:translateY(40px) scale(.4)}100%{transform:none}}
+.enc p{margin:0}.enc .what{font-family:Fredoka;font-size:22px}
+.enc .acts{display:grid;gap:8px;width:100%}
 label{display:grid;gap:4px;font-weight:800;font-size:14px}
 input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px;width:100%}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--moss);color:#f3f6ea;padding:12px 18px;border-radius:16px;font-weight:700;opacity:0;transition:.3s;z-index:8;width:max-content;max-width:90vw;text-align:center}
@@ -79,34 +87,42 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 </style>
 </head>
 <body>
-<header>
-  <div class="top"><div><h1 id="title">The Hearth</h1><small id="sync">Saving on this phone</small></div><button id="setBtn" style="background:rgba(255,255,255,.14);color:#f3f6ea" aria-label="Settings">Settings</button></div>
-  <div class="scene" id="scene"></div>
-  <p class="mood" id="mood"></p>
-  <div class="stats" id="stats"></div>
-</header>
+<header><div class="top">
+  <div class="grow"><h1 id="title">The Hovel</h1><small id="sync">Saving on this phone</small></div>
+  <span class="chip" id="lvl">Lv 1</span><span class="bar"><i id="xpbar"></i></span>
+  <button class="ghost" id="setBtn" aria-label="Settings">⚙</button>
+</div></header>
+
+<div id="v-hovel">
+  <div class="stage"><canvas id="map" aria-label="Your witch's hovel. Tap to walk around."></canvas>
+    <div class="hud"><button id="hintBtn" class="pri">Lantern</button></div></div>
+  <p class="status" id="status"></p>
+  <main class="wrap"><section><details id="quick"><summary id="quickSum">Quick list</summary><p class="sub">In a hurry? Shoo things from here without walking.</p><div class="list" id="today"></div></details></section></main>
+</div>
 <main class="wrap">
-  <div id="v-hearth">
-    <section><h2>Grime lurking today</h2><p class="sub">Repeating chores get shooed out and sneak back on their schedule. One-time chores get banished for good.</p><div class="list" id="today"></div>
-    <details><summary id="soonSum">Coming up</summary><div class="list" id="soon"></div></details></section>
-  </div>
   <div id="v-chores" hidden>
     <section><div class="row" style="justify-content:space-between"><h2>Bestiary</h2><button class="pri" id="addBtn">Add a chore</button></div>
-    <p class="sub">Every chore and how often its monster comes back. Tap one to change it.</p><div class="list" id="all"></div>
+    <p class="sub">Every chore, where its monster lurks, and how often it comes back. Tap one to change it.</p><div class="list" id="all"></div>
     <p class="note">The starting chores, how often they repeat, and the rewards are my guesses. Change anything.</p></section>
   </div>
-  <div id="v-pantry" hidden>
-    <section><h2>Pantry</h2><p class="sub">Ingredients dropped by banished Grime.</p><div class="grid3" id="ings"></div></section>
+  <div id="v-pip" hidden>
+    <section><h2 id="nookTitle">Pip's nook</h2><div class="nook" id="nook"></div><p class="sub" id="mood" style="margin-top:10px"></p></section>
+    <section><h2>Pantry</h2><p class="sub">Ingredients dropped by shooed Grime.</p><div class="grid3" id="ings"></div></section>
     <section><h2>Bake and brew</h2><p class="sub" id="shieldLine"></p><div class="list" id="recipes"></div></section>
     <section><h2 id="trickTitle">Tricks</h2><p class="sub">Your familiar learns a new trick as it levels up.</p><div id="tricks"></div></section>
   </div>
 </main>
-<nav><button data-v="hearth" aria-current="true">Hearth</button><button data-v="chores">Chores</button><button data-v="pantry">Pantry</button></nav>
+<nav><button data-v="hovel" aria-current="true">Hovel</button><button data-v="chores">Chores</button><button data-v="pip">Pip</button></nav>
+
+<div class="sheet" id="encS"><div class="enc" id="enc" role="dialog" aria-modal="true"></div></div>
 
 <div class="sheet" id="sheet"><form id="form">
   <h2 id="fTitle">New chore</h2>
   <label>Chore<input id="fName" required maxlength="40" placeholder="Wash the dishes"></label>
-  <label>Grime monster<select id="fKind"></select></label>
+  <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label>Grime monster<select id="fKind"></select></label>
+    <label>Lurks in<select id="fRoom"></select></label>
+  </div>
   <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <label>Comes back<select id="fEvery"><option value="0">Just once</option><option value="1">Every day</option><option value="2">Every 2 days</option><option value="3">Every 3 days</option><option value="4">Every 4 days</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option><option value="c">Custom…</option><option value="w">On set weekdays…</option></select></label>
     <label>Size<select id="fSize"><option value="1">Small</option><option value="2">Medium</option><option value="3">Big</option></select></label>
@@ -227,21 +243,148 @@ function sceneSVG(){const md=moodOf(),L=level(S.fam.xp).L,t=today(),glow=S.fam.g
  '<ellipse cx="-16" cy="-6" rx="9" ry="11" fill="#1f2a20"/><ellipse cx="16" cy="-6" rx="9" ry="11" fill="#1f2a20"/><circle cx="-13" cy="-10" r="3.5" fill="#fff"/><circle cx="19" cy="-10" r="3.5" fill="#fff"/>'+
  '<g transform="translate(0 6)">'+lid+'</g><ellipse cx="-30" cy="8" rx="7" ry="4" fill="#f2a0a8" opacity=".7"/><ellipse cx="30" cy="8" rx="7" ry="4" fill="#f2a0a8" opacity=".7"/>'+mouth+hat+'</g></g></g></g>'+dust+ff+'</svg>'}
 
-function render(){const t=today(),lv=level(S.fam.xp),md=moodOf(),st=streakShown();
- $('title').textContent=S.witch?S.witch+"'s Hearth":'The Hearth';
- $('scene').innerHTML=sceneSVG();
- $('mood').innerHTML='<b>'+esc(S.fam.name)+'</b> '+MOODS[md][1];
- $('stats').innerHTML='<span class="chip">Level '+lv.L+'</span><span class="bar" title="xp"><i style="width:'+Math.round(lv.into/lv.need*100)+'%"></i></span><span class="chip">'+lv.into+' / '+lv.need+' xp</span><span class="chip">'+MOODS[md][0]+'</span><span class="chip">Streak '+st+(st===1?' day':' days')+'</span>'+(S.shields?'<span class="chip">Shields '+S.shields+'</span>':'');
+
+/* ---------- the hovel map ---------- */
+const GW=24,GH=36;
+const ROOMS={
+ bedroom:{n:'Bedroom',x:1,y:1,w:11,h:10,floor:'#c99f74',alt:'#bf946a',spots:[[7,4],[4,8],[10,5],[8,9],[2,9]]},
+ bath:{n:'Washroom',x:13,y:1,w:10,h:10,floor:'#bcd9d1',alt:'#aacdc4',tile:1,spots:[[16,6],[20,7],[14,9],[18,9],[21,9]]},
+ living:{n:'Hearth room',x:1,y:12,w:22,h:11,floor:'#b98a5e',alt:'#ad7f54',spots:[[4,15],[9,19],[16,17],[20,18],[12,16],[6,21],[18,13]]},
+ kitchen:{n:'Kitchen',x:1,y:24,w:13,h:11,floor:'#e8d6ab',alt:'#d9c597',tile:1,spots:[[4,27],[11,27],[12,33],[3,32],[9,32]]},
+ laundry:{n:'Laundry nook',x:15,y:24,w:8,h:11,floor:'#cbc5e0',alt:'#bdb6d6',spots:[[19,28],[16,30],[21,32],[18,33]]}};
+const HOME={dishes:['kitchen',0],kitchen:['kitchen',1],trash:['kitchen',2],dust:['living',0],tidy:['living',1],floors:['living',2],plants:['living',3],other:['living',4],bed:['bedroom',0],bathroom:['bath',0],laundry:['laundry',0]};
+const FLAVOR={dishes:'bursts out of the sink in a cloud of suds!',laundry:'flaps up out of the laundry pile!',trash:'climbs out of the bin, grumbling!',floors:'scuttles out from under the rug!',bathroom:'oozes out from behind the tub!',tidy:'pops up out of a pile of stuff!',dust:'drifts down off the shelves!',bed:'rises from the rumpled blankets!',plants:'droops out of a thirsty pot!',kitchen:'slides across the sticky counter!',other:'wobbles out of a dark corner!'};
+// furniture: x,y,w,h,colour,label-ish kind
+const FURN=[
+ [2,2,4,5,'#e8dcc8','bed'],[9,1,3,2,'#7a5a3e','box'],[1,9,1,2,'#7cbf6a','plant'],
+ [18,1,5,4,'#f4f7f6','tub'],[13,6,2,2,'#f4f7f6','sink'],[21,9,2,2,'#e9e4d8','box'],
+ [9,12,6,2,'#6b4a33','hearth'],[1,12,2,3,'#7a5a3e','shelf'],[2,18,5,3,'#c85a72','sofa'],[21,20,2,2,'#7cbf6a','plant'],[11,17,3,2,'#8a6a4a','table'],
+ [1,24,4,2,'#a8835e','counter'],[8,24,3,2,'#4a4a52','stove'],[11,24,2,1,'#a8835e','box'],[5,29,4,3,'#8a6a4a','table'],[12,33,2,2,'#7d8a5a','bin'],
+ [19,24,4,3,'#eef1f4','washer'],[15,32,2,2,'#d9b98a','basket']];
+const blocked=new Uint8Array(GW*GH);
+const B=(x,y)=>x<0||y<0||x>=GW||y>=GH||blocked[y*GW+x];
+(function(){for(let x=0;x<GW;x++){blocked[x]=1;blocked[(GH-1)*GW+x]=1;blocked[11*GW+x]=1;blocked[23*GW+x]=1}
+ for(let y=0;y<GH;y++){blocked[y*GW]=1;blocked[y*GW+GW-1]=1}
+ for(let y=0;y<12;y++)blocked[y*GW+12]=1;for(let y=23;y<GH;y++)blocked[y*GW+14]=1;
+ for(const x of[5,6,17,18]){blocked[11*GW+x]=0;blocked[23*GW+x]=0}
+ for(const f of FURN)for(let y=f[1];y<f[1]+f[3];y++)for(let x=f[0];x<f[0]+f[2];x++)blocked[y*GW+x]=1})();
+function roomAt(x,y){for(const k in ROOMS){const r=ROOMS[k];if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return k}return 'living'}
+function bfs(sx,sy){const d=new Int16Array(GW*GH).fill(-1),pv=new Int32Array(GW*GH).fill(-1),q=[sy*GW+sx];d[q[0]]=0;
+ for(let i=0;i<q.length;i++){const c=q[i],x=c%GW,y=(c/GW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(B(nx,ny))continue;const n=ny*GW+nx;if(d[n]<0){d[n]=d[c]+1;pv[n]=c;q.push(n)}}}return{d,pv}}
+function pathTo(sx,sy,tx,ty){const{d,pv}=bfs(sx,sy);let t=ty*GW+tx;if(d[t]<0)return null;const p=[];while(t!==sy*GW+sx&&t>=0){p.push([t%GW,(t/GW)|0]);t=pv[t]}return p.reverse()}
+function nearestFree(x,y){if(!B(x,y))return[x,y];for(let r=1;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(!B(x+dx,y+dy))return[x+dx,y+dy];return[11,20]}
+
+const cv=$('map'),ctx=cv.getContext('2d');
+const W={x:11.5,y:20.5,path:[],face:1,walk:0},P={x:10.5,y:21.5};
+let mons=[],enc=null,snooze={},bubble=null,lastAct=performance.now(),hint=null,parts=[],cs=16,dpr=1;
+const imgs={};function monImg(k){if(!imgs[k]){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(monSVG(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '));imgs[k]=i}return imgs[k]}
+function buildMons(){const t=today(),used={};mons=[];
+ S.chores.filter(c=>c.next<=t).sort((a,b)=>a.next<b.next?-1:1).forEach(c=>{const h=HOME[c.kind]||HOME.other,rk=ROOMS[c.room]?c.room:h[0],r=ROOMS[rk];
+  used[rk]=used[rk]||new Set();let i=rk===h[0]?h[1]:0;let n=0;while(used[rk].has(i)&&n<r.spots.length){i=(i+1)%r.spots.length;n++}
+  let[x,y]=r.spots[i];if(used[rk].has(i)){x=r.spots[i][0]+((n%3)-1);y=r.spots[i][1]+1}used[rk].add(i);
+  mons.push({c,x:x+.5,y:y+.5,room:rk,seed:Math.random()*6})})}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);const w=cv.clientWidth,h=cv.clientHeight;cs=Math.min(w/GW,h/GH);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+function rr(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
+function drawMap(t){const c=cs,md=moodOf();
+ ctx.fillStyle='#2f4a36';ctx.fillRect(0,0,GW*c,GH*c);
+ for(const k in ROOMS){const r=ROOMS[k];for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){ctx.fillStyle=(r.tile?(x+y)%2:y%2)?r.alt:r.floor;ctx.fillRect(x*c,y*c,c+.5,c+.5)}}
+ for(const x of[5,6,17,18]){ctx.fillStyle=ROOMS.living.floor;ctx.fillRect(x*c,11*c,c,c);ctx.fillRect(x*c,23*c,c,c)}
+ ctx.save();ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(12*c,17.5*c,7*c,3.6*c,0,0,7);ctx.fillStyle='#c85a72';ctx.fill();ctx.setLineDash([c*.4,c*.4]);ctx.strokeStyle='#efb1bf';ctx.lineWidth=c*.12;ctx.beginPath();ctx.ellipse(12*c,17.5*c,6*c,2.9*c,0,0,7);ctx.stroke();ctx.restore();
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const isWall=(x===0||y===0||x===GW-1||y===GH-1||(y===11||y===23)||(x===12&&y<12)||(x===14&&y>23));if(isWall&&blocked[y*GW+x]){ctx.fillStyle='#3a2a20';ctx.fillRect(x*c,y*c,c+.5,c+.5);ctx.fillStyle='#5a4330';ctx.fillRect(x*c,y*c,c+.5,c*.3)}}
+ for(const f of FURN){const[x,y,w,h,col,kind]=f,X=x*c,Y=y*c,Wd=w*c,Ht=h*c;
+  rr(X+c*.1,Y+c*.25,Wd-c*.2,Ht-c*.2,c*.35,'rgba(0,0,0,.18)');rr(X+c*.1,Y+c*.05,Wd-c*.2,Ht-c*.2,c*.35,col);
+  if(kind==='bed'){rr(X+c*.4,Y+c*.3,Wd-c*.8,c*1.1,c*.4,'#fff');rr(X+c*.1,Y+c*1.8,Wd-c*.2,Ht-c*2,c*.35,'#7f9ccf')}
+  if(kind==='tub'){rr(X+c*.5,Y+c*.4,Wd-c,Ht-c,c*.8,'#9fd3e6')}
+  if(kind==='sink'){ctx.beginPath();ctx.arc(X+Wd/2,Y+Ht/2,c*.6,0,7);ctx.fillStyle='#9fd3e6';ctx.fill()}
+  if(kind==='hearth'){rr(X+c*1.8,Y+c*.6,c*2.4,c*1.2,c*.4,'#1a120c');const fl=Math.sin(t/120)*c*.15;ctx.beginPath();ctx.ellipse(X+Wd/2,Y+c*1.3,c*.7,c*.5+fl,0,0,7);ctx.fillStyle='#f29a4b';ctx.fill();ctx.beginPath();ctx.ellipse(X+Wd/2,Y+c*1.4,c*.35,c*.25,0,0,7);ctx.fillStyle='#ffd27a';ctx.fill()}
+  if(kind==='shelf'){for(let i=0;i<3;i++)rr(X+c*.3,Y+c*(.3+i*.9),c*1.4,c*.5,c*.15,['#8fd6c0','#f2b84b','#e8708a'][i])}
+  if(kind==='sofa'){rr(X+c*.3,Y+c*.3,Wd-c*.6,c*.9,c*.4,'#a8445b')}
+  if(kind==='plant'){ctx.beginPath();ctx.arc(X+Wd/2,Y+Ht/2-c*.1,Math.min(Wd,Ht)*.42,0,7);ctx.fillStyle='#5fa04f';ctx.fill()}
+  if(kind==='stove'){for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(X+c*(.9+i*1.2),Y+c*.9,c*.35,0,7);ctx.strokeStyle='#e86a4b';ctx.lineWidth=c*.12;ctx.stroke()}}
+  if(kind==='counter'){ctx.beginPath();ctx.arc(X+c*2,Y+c*.9,c*.55,0,7);ctx.fillStyle='#9fd3e6';ctx.fill()}
+  if(kind==='washer'){ctx.beginPath();ctx.arc(X+Wd/2,Y+Ht/2,c*.9,0,7);ctx.fillStyle='#9fb8d6';ctx.fill()}
+  if(kind==='bin'){ctx.fillStyle='#5d6a3c';ctx.fillRect(X+c*.3,Y+c*.3,Wd-c*.6,c*.25)}}
+ ctx.fillStyle='rgba(31,42,32,.55)';ctx.font='700 '+Math.max(10,c*.6)+'px Fredoka, sans-serif';ctx.textBaseline='top';
+ const LP={bedroom:[6.3,6.6],bath:[14.3,4.4],living:[17,12.25],kitchen:[1.3,26.3],laundry:[15.3,27.3]};for(const k in ROOMS)ctx.fillText(ROOMS[k].n,LP[k][0]*c,LP[k][1]*c)
+ if(md>=2){ctx.fillStyle='rgba(120,112,96,.45)';for(let i=0;i<(md===3?90:45);i++){const x=(i*7.31)%GW,y=(i*13.7)%GH;if(!B(x|0,y|0)){ctx.beginPath();ctx.arc(x*c,y*c,c*(.08+(i%3)*.05),0,7);ctx.fill()}}
+  ctx.strokeStyle='rgba(240,236,224,.55)';ctx.lineWidth=1;for(const k in ROOMS){const r=ROOMS[k],X=r.x*c,Y=r.y*c;ctx.beginPath();for(let a=0;a<5;a++){ctx.moveTo(X,Y);ctx.lineTo(X+Math.cos(a*.39)*c*2,Y+Math.sin(a*.39)*c*2)}for(const s of[.7,1.4])ctx.arc(X,Y,c*s,0,1.57);ctx.stroke()}}}
+function drawLurker(m,t){const c=cs,X=m.x*c,Y=m.y*c,w=Math.sin(t/300+m.seed);
+ ctx.beginPath();ctx.ellipse(X,Y+c*.3,c*(.75+w*.06),c*.38,0,0,7);ctx.fillStyle='rgba(30,22,30,.55)';ctx.fill();
+ ctx.beginPath();ctx.ellipse(X,Y-c*.05+w*c*.06,c*.62,c*.5,0,0,7);ctx.fillStyle='rgba(40,30,44,.75)';ctx.fill();
+ const blink=((t/1000+m.seed)%4)<.12;ctx.fillStyle='#ffe066';for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(X+s*c*.22,Y-c*.08+w*c*.06,c*.11,blink?c*.02:c*.13,0,0,7);ctx.fill()}
+ if(m===mons[0]||hint&&hint.m===m){ctx.globalAlpha=.6+.4*Math.sin(t/200);ctx.fillStyle='#fff7b0';ctx.font='800 '+c*.8+'px Fredoka';ctx.textAlign='center';ctx.fillText('!',X,Y-c*1.6+Math.sin(t/180)*c*.15);ctx.textAlign='start';ctx.globalAlpha=1}}
+function drawWitch(t){const c=cs,X=W.x*c,Y=W.y*c,b=W.path.length?Math.abs(Math.sin(t/90))*c*.15:Math.sin(t/500)*c*.04;
+ ctx.beginPath();ctx.ellipse(X,Y+c*.55,c*.6,c*.22,0,0,7);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fill();
+ ctx.save();ctx.translate(X,Y-b);ctx.scale(W.face,1);
+ ctx.beginPath();ctx.moveTo(-c*.6,c*.55);ctx.quadraticCurveTo(0,-c*.6,c*.6,c*.55);ctx.closePath();ctx.fillStyle='#4f7a5a';ctx.fill();
+ ctx.fillStyle='#3e6448';ctx.fillRect(-c*.6,c*.4,c*1.2,c*.15);
+ ctx.beginPath();ctx.arc(0,-c*.35,c*.36,0,7);ctx.fillStyle='#f3c9a5';ctx.fill();
+ ctx.fillStyle='#7a4a2e';ctx.beginPath();ctx.arc(-c*.05,-c*.42,c*.38,Math.PI*.9,Math.PI*2.05);ctx.fill();ctx.fillRect(-c*.42,-c*.45,c*.16,c*.55);
+ ctx.fillStyle='#2a1d14';ctx.beginPath();ctx.arc(c*.13,-c*.32,c*.05,0,7);ctx.fill();ctx.fillStyle='#f2a0a8';ctx.beginPath();ctx.arc(c*.2,-c*.2,c*.07,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(0,-c*.62,c*.62,c*.14,0,0,7);ctx.fillStyle='#5b3f5e';ctx.fill();
+ ctx.beginPath();ctx.moveTo(-c*.32,-c*.65);ctx.quadraticCurveTo(-c*.1,-c*1.4,c*.38,-c*1.55);ctx.quadraticCurveTo(c*.12,-c*1.2,c*.32,-c*.65);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f2b84b';ctx.fillRect(-c*.3,-c*.78,c*.6,c*.1);ctx.restore()}
+function drawPip(t){const c=cs,X=P.x*c,Y=P.y*c-Math.abs(Math.sin(t/160))*c*.08,md=moodOf(),L=level(S.fam.xp).L;
+ ctx.beginPath();ctx.ellipse(X,Y+c*.35,c*.38,c*.13,0,0,7);ctx.fillStyle='rgba(0,0,0,.22)';ctx.fill();
+ if(S.fam.glow===today()){ctx.beginPath();ctx.arc(X,Y,c*.9,0,7);ctx.fillStyle='rgba(255,247,176,.35)';ctx.fill()}
+ ctx.fillStyle='#5fa04f';ctx.beginPath();ctx.moveTo(X-c*.35,Y-c*.1);ctx.lineTo(X-c*.62,Y-c*.45);ctx.lineTo(X-c*.15,Y-c*.25);ctx.fill();ctx.beginPath();ctx.moveTo(X+c*.35,Y-c*.1);ctx.lineTo(X+c*.62,Y-c*.45);ctx.lineTo(X+c*.15,Y-c*.25);ctx.fill();
+ ctx.beginPath();ctx.ellipse(X,Y,c*.4,c*.34,0,0,7);ctx.fillStyle='#7cbf6a';ctx.fill();
+ ctx.strokeStyle='#4d8a40';ctx.lineWidth=c*.06;ctx.beginPath();ctx.moveTo(X,Y-c*.33);ctx.lineTo(X,Y-c*.5);ctx.stroke();ctx.fillStyle='#9bd47f';ctx.beginPath();ctx.ellipse(X-c*.1,Y-c*.52,c*.1,c*.05,-.4,0,7);ctx.ellipse(X+c*.1,Y-c*.55,c*.1,c*.05,.4,0,7);ctx.fill();
+ ctx.fillStyle='#1f2a20';for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(X+s*c*.14,Y-c*.03,c*.07,md>=3?c*.02:c*.09,0,0,7);ctx.fill()}
+ if(L>=4){ctx.fillStyle='#d9465f';ctx.beginPath();ctx.ellipse(X+c*.08,Y-c*.36,c*.22,c*.12,.2,Math.PI,0);ctx.fill()}}
+function drawBubble(){if(!bubble)return;const c=cs,txt=bubble.text,fs=Math.max(12,c*.62);ctx.font='700 '+fs+'px Nunito, sans-serif';
+ const maxW=GW*c*.62,words=txt.split(' '),lines=[];let ln='';for(const w of words){const tr=ln?ln+' '+w:w;if(ctx.measureText(tr).width>maxW&&ln){lines.push(ln);ln=w}else ln=tr}lines.push(ln);
+ const bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+fs*1.2,bh=lines.length*fs*1.3+fs*.8;let bx=P.x*c-bw/2,by=P.y*c-c*.9-bh;
+ bx=Math.max(4,Math.min(GW*c-bw-4,bx));if(by<4)by=P.y*c+c*.8;
+ rr(bx,by,bw,bh,fs*.6,'rgba(251,252,246,.96)');ctx.fillStyle='#1f2a20';ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,bx+fs*.6,by+fs*.4+i*fs*1.3))}
+function drawHint(t){if(!hint)return;const c=cs;for(let i=0;i<hint.path.length;i+=1){const[x,y]=hint.path[i];const a=.35+.65*Math.max(0,Math.sin(t/160-i*.5));ctx.beginPath();ctx.arc((x+.5)*c,(y+.5)*c,c*.14,0,7);ctx.fillStyle='rgba(255,236,140,'+a+')';ctx.fill()}}
+function drawParts(dt){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.000006*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
+ for(const p of parts){ctx.globalAlpha=Math.min(1,p.life/400);ctx.beginPath();ctx.arc(p.x*cs,p.y*cs,cs*p.r,0,7);ctx.fillStyle=p.col;ctx.fill()}ctx.globalAlpha=1}
+function poof(x,y,col){for(let i=0;i<26;i++){const a=Math.random()*7,s=.002+Math.random()*.005;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.003,life:600+Math.random()*500,r:.08+Math.random()*.14,col:i%3?col:'#fff7b0'})}}
+
+let lastT=performance.now();
+function step(t){const dt=Math.min(50,t-lastT);lastT=t;
+ if(!enc&&W.path.length){const[nx,ny]=W.path[0],tx=nx+.5,ty=ny+.5,dx=tx-W.x,dy=ty-W.y,d=Math.hypot(dx,dy),sp=.0065*dt;
+  if(Math.abs(dx)>.01)W.face=dx>0?1:-1;if(d<=sp){W.x=tx;W.y=ty;W.path.shift()}else{W.x+=dx/d*sp;W.y+=dy/d*sp}lastAct=t}
+ const pdx=W.x-W.face*.9-P.x,pdy=W.y+.6-P.y;P.x+=pdx*Math.min(1,dt*.004);P.y+=pdy*Math.min(1,dt*.004);
+ if(!enc){for(const m of mons){const d=Math.hypot(m.x-W.x,m.y-W.y);if(d>3.5)delete snooze[m.c.id];if(d<1.9&&!snooze[m.c.id]){openEnc(m);break}}}
+ if(hint&&t>hint.until)hint=null;if(bubble&&t>bubble.until)bubble=null;
+ if(!enc&&!bubble&&mons.length&&t-lastAct>8000){const n=nearest();if(n){bubble={text:nudgeLine(n),until:t+4500}}lastAct=t}
+ if(!document.getElementById('v-hovel').hidden&&cv.width){ctx.setTransform(dpr,0,0,dpr,(cv.width/dpr-GW*cs)/2*dpr,(cv.height/dpr-GH*cs)/2*dpr);drawMap(t);drawHint(t);for(const m of mons)drawLurker(m,t);
+  const ents=[['p',P.y],['w',W.y]].sort((a,b)=>a[1]-b[1]);for(const e of ents)e[0]==='p'?drawPip(t):drawWitch(t);drawParts(dt);drawBubble()}
+ requestAnimationFrame(step)}
+function nearest(){const{d}=bfs(Math.floor(W.x),Math.floor(W.y));let best=null,bd=1e9;for(const m of mons){const fx=nearestFree(Math.floor(m.x),Math.floor(m.y));const v=d[fx[1]*GW+fx[0]];if(v>=0&&v<bd){bd=v;best=m}}return best}
+const NUDGE=['I hear clattering in the {r}...','Something is giggling in the {r}.','Psst. The {r} smells like Grime.','I think I saw eyes in the {r}!'];
+function nudgeLine(m){const here=roomAt(Math.floor(W.x),Math.floor(W.y))===m.room;return here?'It is right around here somewhere...':NUDGE[Math.floor(Math.random()*NUDGE.length)].replace('{r}',ROOMS[m.room].n.toLowerCase())}
+cv.addEventListener('pointerdown',e=>{if(enc)return;const r=cv.getBoundingClientRect(),ox=(r.width-GW*cs)/2,oy=(r.height-GH*cs)/2;const gx=(e.clientX-r.left-ox)/cs,gy=(e.clientY-r.top-oy)/cs;
+ let tx=Math.floor(gx),ty=Math.floor(gy);const hit=mons.find(m=>Math.hypot(m.x-gx,m.y-gy)<1.2);if(hit){delete snooze[hit.c.id];[tx,ty]=nearestFree(Math.floor(hit.x),Math.floor(hit.y)+1)}else[tx,ty]=nearestFree(tx,ty);
+ const p=pathTo(Math.floor(W.x),Math.floor(W.y),tx,ty);if(p)W.path=p;bubble=null;lastAct=performance.now()});
+$('hintBtn').onclick=()=>{const m=nearest();if(!m){bubble={text:'No Grime anywhere! Let us just enjoy the fire.',until:performance.now()+3500};return}
+ const fx=nearestFree(Math.floor(m.x),Math.floor(m.y)+1);hint={m,path:pathTo(Math.floor(W.x),Math.floor(W.y),fx[0],fx[1])||[],until:performance.now()+6000};bubble={text:'Follow the glow!',until:performance.now()+2000}};
+
+function openEnc(m){enc=m;const c=m.c,k=KINDS[c.kind]||KINDS.other,late=diff(c.next,today());
+ $('enc').innerHTML='<div class="big">'+monSVG(c.kind)+'</div><p class="what">A '+esc(k.m)+' '+esc(FLAVOR[c.kind]||FLAVOR.other)+'</p><p><b>'+esc(c.name)+'</b></p><p class="sub" style="margin:0">'+(late>0?'It has been lurking for '+late+(late===1?' day':' days')+'.':'It showed up today.')+(c.every?' Shoo it and it will sneak back later.':' Banish it and it is gone for good.')+'</p>'+
+ '<div class="acts"><button class="pri" data-done="1">'+(c.every?'I did it! Shoo it out':'I did it! Banish it')+'</button><button data-tmr="1">Tomorrow, I promise</button><button data-later="1" style="background:none">Not right now</button></div>';
+ $('encS').classList.add('on');setTimeout(()=>$('enc').querySelector('.pri').focus(),60)}
+function closeEnc(){$('encS').classList.remove('on');if(enc)snooze[enc.c.id]=1;enc=null;lastAct=performance.now()}
+$('enc').addEventListener('click',e=>{if(!enc)return;const m=enc,b=e.target.closest('button');if(!b)return;
+ if(b.dataset.done){closeEnc();poof(m.x,m.y,(KINDS[m.c.kind]||KINDS.other).c);banish(m.c.id)}
+ else if(b.dataset.tmr){closeEnc();m.c.next=addD(today(),1);toast('It slinks off. See you tomorrow, Grime.');save()}
+ else closeEnc()});
+$('encS').addEventListener('click',e=>{if(e.target===$('encS'))closeEnc()});
+
+/* ---------- lists and panels ---------- */
+function render(){const t=today(),lv=level(S.fam.xp),md=moodOf();buildMons();
+ $('title').textContent=S.witch?S.witch+"'s Hovel":'The Hovel';$('lvl').textContent='Lv '+lv.L;$('xpbar').style.width=Math.round(lv.into/lv.need*100)+'%';
+ const st=streakShown();$('status').textContent=(mons.length?mons.length+' Grime lurking. Tap anywhere to walk, or light the Lantern for a hint.':'The hovel is Grime-free. Lovely.')+' Streak: '+st+(st===1?' day':' days')+(S.shields?' · Shields: '+S.shields:'');
  const due=S.chores.filter(c=>c.next<=t).sort((a,b)=>a.next<b.next?-1:1);
- const soon=S.chores.filter(c=>c.next>t).sort((a,b)=>a.next<b.next?-1:1);
- const card=(c,early)=>{const k=KINDS[c.kind]||KINDS.other,late=diff(c.next,t);
-  const when=early?(diff(t,c.next)===1?'Tomorrow':'In '+diff(t,c.next)+' days'):late>0?'Lurking for '+late+(late===1?' day':' days'):'Showed up today';
-  return '<div class="mon" data-id="'+c.id+'">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+when+'</span></div><button class="'+(early?'':'pri')+'" data-ban="'+c.id+'">'+(early?'Do early':c.every?'Shoo':'Banish')+'</button></div>'};
- $('today').innerHTML=due.length?due.map(c=>card(c,false)).join(''):'<div class="empty">No Grime in sight. '+esc(S.fam.name)+' is very proud of you.</div>';
- $('soonSum').textContent='Coming up ('+soon.length+')';
- $('soon').innerHTML=soon.slice(0,12).map(c=>card(c,true)).join('')||'<div class="empty">Nothing scheduled.</div>';
- $('all').innerHTML=S.chores.slice().sort((a,b)=>a.next<b.next?-1:1).map(c=>{const k=KINDS[c.kind]||KINDS.other;
-  return '<button class="mon" style="text-align:left;font-weight:400;min-height:0" data-edit="'+c.id+'">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+(fixed(c)?'every '+c.days.slice().sort().map(d=>DN[d]).join(', '):c.every?(c.every===1?'every day':'every '+c.every+' days'):'just once')+' · '+['','small','medium','big'][c.size]+'</span></div><span>'+(c.next<=t?'Due':esc(c.next.slice(5).replace('-','/')))+'</span></button>'}).join('')||'<div class="empty">No chores yet. Add one!</div>';
+ $('quickSum').textContent='Quick list ('+due.length+')';
+ $('today').innerHTML=due.length?due.map(c=>{const k=KINDS[c.kind]||KINDS.other,late=diff(c.next,t);return '<div class="mon">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+(late>0?late+'d':'today')+'</span></div><button class="pri" data-ban="'+c.id+'">'+(c.every?'Shoo':'Banish')+'</button></div>'}).join(''):'<div class="empty">Nothing lurking right now.</div>';
+ $('all').innerHTML=S.chores.slice().sort((a,b)=>a.next<b.next?-1:1).map(c=>{const k=KINDS[c.kind]||KINDS.other,h=HOME[c.kind]||HOME.other,rm=ROOMS[c.room]?c.room:h[0];
+  return '<button class="mon" style="text-align:left;font-weight:400;min-height:0" data-edit="'+c.id+'">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+ROOMS[rm].n+' · '+(fixed(c)?'every '+c.days.slice().sort().map(d=>DN[d]).join(', '):c.every?(c.every===1?'every day':'every '+c.every+' days'):'just once')+'</span></div><span>'+(c.next<=t?'Due':esc(c.next.slice(5).replace('-','/')))+'</span></button>'}).join('')||'<div class="empty">No chores yet. Add one!</div>';
+ $('nookTitle').textContent=S.fam.name+"'s nook";$('nook').innerHTML=sceneSVG();$('mood').innerHTML='<b>'+esc(S.fam.name)+'</b> '+MOODS[md][1]+' Level '+lv.L+', '+lv.into+' of '+lv.need+' xp to the next.';
  $('ings').innerHTML=Object.keys(ING).map(k=>'<div class="ing">'+ingSVG(k)+'<b>'+(S.pantry[k]||0)+'</b><span>'+ING[k].n+'</span></div>').join('');
  $('shieldLine').textContent=S.shields?'You have '+S.shields+' Streak Shield'+(S.shields>1?'s':'')+'. They get used up on their own if you skip a day.':'Spend ingredients on treats and potions.';
  $('recipes').innerHTML=RECIPES.map(r=>{const ok=Object.entries(r.cost).every(([k,n])=>(S.pantry[k]||0)>=n);
@@ -249,7 +392,7 @@ function render(){const t=today(),lv=level(S.fam.xp),md=moodOf(),st=streakShown(
  $('trickTitle').textContent=S.fam.name+"'s tricks";
  $('tricks').innerHTML=TRICKS.map(tr=>lv.L>=tr.lv?'<div class="trick"><span>'+tr.n+'</span><button data-trick="'+tr.a+'">Show me</button></div>':'<div class="trick locked"><span>'+tr.n+'</span><span>Level '+tr.lv+'</span></div>').join('')}
 
-function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
 function anim(cls){const f=document.getElementById('fam');if(!f)return;f.classList.remove('a-spin','a-hop','a-wig');void f.getBBox();f.classList.add(cls)}
 
 function banish(id){const c=S.chores.find(x=>x.id===id);if(!c)return;const t=today(),before=level(S.fam.xp).L;
@@ -261,8 +404,7 @@ function banish(id){const c=S.chores.find(x=>x.id===id);if(!c)return;const t=tod
  S.lastDone=t;S.log.unshift({d:t,n:c.name});S.log=S.log.slice(0,60);
  if(c.every)c.next=nx;else S.chores=S.chores.filter(x=>x!==c);
  const after=level(S.fam.xp).L;if(after>before){const nt=TRICKS.find(tr=>tr.lv===after);msg=S.fam.name+' reached level '+after+'!'+(nt?' New trick: '+nt.n+'.':'')}
- const el=document.querySelector('.mon[data-id="'+id+'"]');if(el)el.classList.add('poof');
- setTimeout(()=>{save();anim(after>before?'a-spin':'a-hop')},el?500:0);toast(msg)}
+ save();toast(msg);bubble={text:after>before?'I leveled up! Come see me in my nook!':['Ha! Take that, Grime!','Ooh, sparkly!','You are the best witch.','Nice shooing!'][Math.floor(Math.random()*4)],until:performance.now()+3000}}
 
 function make(id){const r=RECIPES.find(x=>x.id===id);if(!Object.entries(r.cost).every(([k,n])=>(S.pantry[k]||0)>=n))return;
  Object.entries(r.cost).forEach(([k,n])=>S.pantry[k]-=n);let a='a-hop';
@@ -274,17 +416,24 @@ function make(id){const r=RECIPES.find(x=>x.id===id);if(!Object.entries(r.cost).
 
 let editing=null;
 $('fKind').innerHTML=Object.entries(KINDS).map(([k,v])=>'<option value="'+k+'">'+v.m+' ('+({dishes:'dishes',laundry:'laundry',trash:'trash',floors:'floors',bathroom:'bathroom',tidy:'tidying',dust:'dusting',bed:'bed',plants:'plants',kitchen:'kitchen',other:'anything'})[k]+')</option>').join('');
-function openForm(c){editing=c?c.id:null;$('fTitle').textContent=c?'Change chore':'New chore';$('fName').value=c?c.name:'';$('fKind').value=c?c.kind:'other';
- $('fEvery').value=String(c?c.every:7);if($('fEvery').value===''){$('fEvery').value='c';$('fN').value=c.every}if(c&&fixed(c))$('fEvery').value='w';setDays(c&&fixed(c)?c.days:[new Date().getDay()]);showEvery();$('fSize').value=String(c?c.size:1);$('fNext').value=c?c.next:today();
- $('fDel').hidden=!c;$('fDel').textContent='Delete this chore';$('fDel').dataset.arm='';$('sheet').classList.add('on');setTimeout(()=>$('fName').focus(),50)}
-$('form').addEventListener('submit',e=>{e.preventDefault();const v={name:$('fName').value.trim()||'A chore',kind:$('fKind').value,days:$('fEvery').value==='w'?(getDays().length?getDays():[new Date().getDay()]):null,every:$('fEvery').value==='w'?7:$('fEvery').value==='c'?Math.max(1,Math.min(365,Math.round(+$('fN').value)||1)):+$('fEvery').value,size:+$('fSize').value,next:$('fNext').value||today()};if(v.days&&!v.days.includes(pd(v.next).getDay()))v.next=nextOn(v.next,v.days,true);
- if(editing)Object.assign(S.chores.find(x=>x.id===editing),v);else S.chores.push(Object.assign({id:uid()},v));$('sheet').classList.remove('on');save()});
+$('fRoom').innerHTML=Object.entries(ROOMS).map(([k,r])=>'<option value="'+k+'">'+r.n+'</option>').join('');
+$('fKind').onchange=()=>{$('fRoom').value=(HOME[$('fKind').value]||HOME.other)[0]};
 function showEvery(){$('fCustomL').hidden=$('fEvery').value!=='c';$('fDaysL').hidden=$('fEvery').value!=='w'}
 $('fEvery').onchange=showEvery;
 $('fDays').innerHTML=DN.map((d,i)=>'<button type="button" class="day" data-day="'+i+'" aria-pressed="false">'+d+'</button>').join('');
 function setDays(a){$('fDays').querySelectorAll('.day').forEach(b=>b.setAttribute('aria-pressed',a.includes(+b.dataset.day)))}
 function getDays(){return[...$('fDays').querySelectorAll('.day[aria-pressed=true]')].map(b=>+b.dataset.day)}
 $('fDays').onclick=e=>{const b=e.target.closest('.day');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+function openForm(c){editing=c?c.id:null;$('fTitle').textContent=c?'Change chore':'New chore';$('fName').value=c?c.name:'';$('fKind').value=c?c.kind:'other';
+ $('fRoom').value=c&&ROOMS[c.room]?c.room:(HOME[c?c.kind:'other']||HOME.other)[0];
+ $('fEvery').value=String(c?c.every:7);if($('fEvery').value===''){$('fEvery').value='c';$('fN').value=c.every}if(c&&fixed(c))$('fEvery').value='w';setDays(c&&fixed(c)?c.days:[new Date().getDay()]);showEvery();
+ $('fSize').value=String(c?c.size:1);$('fNext').value=c?c.next:today();
+ $('fDel').hidden=!c;$('fDel').textContent='Delete this chore';$('fDel').dataset.arm='';$('sheet').classList.add('on');setTimeout(()=>$('fName').focus(),50)}
+$('form').addEventListener('submit',e=>{e.preventDefault();const w=$('fEvery').value;
+ const v={name:$('fName').value.trim()||'A chore',kind:$('fKind').value,room:$('fRoom').value,days:w==='w'?(getDays().length?getDays():[new Date().getDay()]):null,
+  every:w==='w'?7:w==='c'?Math.max(1,Math.min(365,Math.round(+$('fN').value)||1)):+w,size:+$('fSize').value,next:$('fNext').value||today()};
+ if(v.days&&!v.days.includes(pd(v.next).getDay()))v.next=nextOn(v.next,v.days,true);
+ if(editing)Object.assign(S.chores.find(x=>x.id===editing),v);else S.chores.push(Object.assign({id:uid()},v));$('sheet').classList.remove('on');save()});
 $('fCancel').onclick=()=>$('sheet').classList.remove('on');
 $('fDel').onclick=()=>{const b=$('fDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}S.chores=S.chores.filter(x=>x.id!==editing);$('sheet').classList.remove('on');save()};
 $('addBtn').onclick=()=>openForm(null);
@@ -292,14 +441,16 @@ $('setBtn').onclick=()=>{$('sFam').value=S.fam.name;$('sWitch').value=S.witch;$(
 $('sCancel').onclick=()=>$('sheet2').classList.remove('on');
 $('form2').addEventListener('submit',e=>{e.preventDefault();S.fam.name=$('sFam').value.trim()||'Pip';S.witch=$('sWitch').value.trim();$('sheet2').classList.remove('on');save()});
 $('sReset').onclick=()=>{const b=$('sReset');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again: this erases everything';return}S=starter();$('sheet2').classList.remove('on');save()};
-document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('on')}));
+document.querySelectorAll('#sheet,#sheet2').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('on')}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ban],[data-rec],[data-trick],[data-edit],nav button');if(!b)return;
- if(b.dataset.ban)banish(b.dataset.ban);else if(b.dataset.rec)make(b.dataset.rec);
+ if(b.dataset.ban){const m=mons.find(x=>x.c.id===b.dataset.ban);if(m)poof(m.x,m.y,'#fff7b0');banish(b.dataset.ban)}
+ else if(b.dataset.rec)make(b.dataset.rec);
  else if(b.dataset.trick){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>anim(b.dataset.trick),300)}
  else if(b.dataset.edit)openForm(S.chores.find(x=>x.id===b.dataset.edit));
- else if(b.dataset.v){document.querySelectorAll('nav button').forEach(n=>n.setAttribute('aria-current',n===b));['hearth','chores','pantry'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v);window.scrollTo({top:0})}});
+ else if(b.dataset.v){document.querySelectorAll('nav button').forEach(n=>n.setAttribute('aria-current',n===b));['hovel','chores','pip'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v);window.scrollTo({top:0});if(b.dataset.v==='hovel')requestAnimationFrame(resize)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-render();initCloud();
+render();resize();requestAnimationFrame(step);initCloud();
+setTimeout(()=>{if(mons.length)bubble={text:'Hi witch! '+nudgeLine(nearest()||mons[0])+' Tap to walk over.',until:performance.now()+5000}},900);
 }
 </script>
 </body>
