@@ -86,7 +86,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
 </header>
 <main class="wrap">
   <div id="v-hearth">
-    <section><h2>Grime lurking today</h2><p class="sub">Tap Banish when the chore is done.</p><div class="list" id="today"></div>
+    <section><h2>Grime lurking today</h2><p class="sub">Repeating chores get shooed out and sneak back on their schedule. One-time chores get banished for good.</p><div class="list" id="today"></div>
     <details><summary id="soonSum">Coming up</summary><div class="list" id="soon"></div></details></section>
   </div>
   <div id="v-chores" hidden>
@@ -107,9 +107,10 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
   <label>Chore<input id="fName" required maxlength="40" placeholder="Wash the dishes"></label>
   <label>Grime monster<select id="fKind"></select></label>
   <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <label>Comes back<select id="fEvery"><option value="0">Just once</option><option value="1">Every day</option><option value="2">Every 2 days</option><option value="3">Every 3 days</option><option value="4">Every 4 days</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option></select></label>
+    <label>Comes back<select id="fEvery"><option value="0">Just once</option><option value="1">Every day</option><option value="2">Every 2 days</option><option value="3">Every 3 days</option><option value="4">Every 4 days</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option><option value="c">Custom…</option></select></label>
     <label>Size<select id="fSize"><option value="1">Small</option><option value="2">Medium</option><option value="3">Big</option></select></label>
   </div>
+  <label id="fCustomL" hidden>Every how many days?<input id="fN" type="number" min="1" max="365" inputmode="numeric" value="10"></label>
   <label>Next due<input id="fNext" type="date"></label>
   <div class="row"><button class="pri" type="submit" style="flex:1">Save</button><button type="button" id="fCancel">Cancel</button></div>
   <button type="button" id="fDel" style="background:none;color:var(--rose)">Delete this chore</button>
@@ -230,7 +231,7 @@ function render(){const t=today(),lv=level(S.fam.xp),md=moodOf(),st=streakShown(
  const soon=S.chores.filter(c=>c.next>t).sort((a,b)=>a.next<b.next?-1:1);
  const card=(c,early)=>{const k=KINDS[c.kind]||KINDS.other,late=diff(c.next,t);
   const when=early?(diff(t,c.next)===1?'Tomorrow':'In '+diff(t,c.next)+' days'):late>0?'Lurking for '+late+(late===1?' day':' days'):'Showed up today';
-  return '<div class="mon" data-id="'+c.id+'">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+when+'</span></div><button class="'+(early?'':'pri')+'" data-ban="'+c.id+'">'+(early?'Do early':'Banish')+'</button></div>'};
+  return '<div class="mon" data-id="'+c.id+'">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+when+'</span></div><button class="'+(early?'':'pri')+'" data-ban="'+c.id+'">'+(early?'Do early':c.every?'Shoo':'Banish')+'</button></div>'};
  $('today').innerHTML=due.length?due.map(c=>card(c,false)).join(''):'<div class="empty">No Grime in sight. '+esc(S.fam.name)+' is very proud of you.</div>';
  $('soonSum').textContent='Coming up ('+soon.length+')';
  $('soon').innerHTML=soon.slice(0,12).map(c=>card(c,true)).join('')||'<div class="empty">Nothing scheduled.</div>';
@@ -248,7 +249,8 @@ function anim(cls){const f=document.getElementById('fam');if(!f)return;f.classLi
 
 function banish(id){const c=S.chores.find(x=>x.id===id);if(!c)return;const t=today(),before=level(S.fam.xp).L;
  const got={};for(let i=0;i<c.size;i++){const k=Object.keys(ING)[Math.floor(Math.random()*3)];got[k]=(got[k]||0)+1;S.pantry[k]=(S.pantry[k]||0)+1}
- const xp=10*c.size+5;S.fam.xp+=xp;let msg=(KINDS[c.kind]||KINDS.other).m+' banished! +'+xp+' xp, '+Object.entries(got).map(([k,n])=>'+'+n+' '+ING[k].n).join(', ');
+ const xp=10*c.size+5;S.fam.xp+=xp;const mn=(KINDS[c.kind]||KINDS.other).m,SH=['shooed out the window','swept out the door','sent packing','chased up the chimney'];
+ let msg=(c.every?mn+' '+SH[Math.floor(Math.random()*SH.length)]+'! It will sneak back '+(c.every===1?'tomorrow':'in '+c.every+' days')+'.':mn+' banished for good!')+' +'+xp+' xp, '+Object.entries(got).map(([k,n])=>'+'+n+' '+ING[k].n).join(', ');
  const s=S.streak;if(s.last!==t){const g=s.last?diff(s.last,t):99;
   if(g===1)s.n++;else if(g>1&&g<99&&S.shields>=g-1){S.shields-=g-1;s.n++;msg+='. A Streak Shield saved your streak!'}else s.n=1;s.last=t}
  S.lastDone=t;S.log.unshift({d:t,n:c.name});S.log=S.log.slice(0,60);
@@ -268,10 +270,11 @@ function make(id){const r=RECIPES.find(x=>x.id===id);if(!Object.entries(r.cost).
 let editing=null;
 $('fKind').innerHTML=Object.entries(KINDS).map(([k,v])=>'<option value="'+k+'">'+v.m+' ('+({dishes:'dishes',laundry:'laundry',trash:'trash',floors:'floors',bathroom:'bathroom',tidy:'tidying',dust:'dusting',bed:'bed',plants:'plants',kitchen:'kitchen',other:'anything'})[k]+')</option>').join('');
 function openForm(c){editing=c?c.id:null;$('fTitle').textContent=c?'Change chore':'New chore';$('fName').value=c?c.name:'';$('fKind').value=c?c.kind:'other';
- $('fEvery').value=String(c?c.every:7);if($('fEvery').value==='')$('fEvery').value='7';$('fSize').value=String(c?c.size:1);$('fNext').value=c?c.next:today();
+ $('fEvery').value=String(c?c.every:7);if($('fEvery').value===''){$('fEvery').value='c';$('fN').value=c.every}$('fCustomL').hidden=$('fEvery').value!=='c';$('fSize').value=String(c?c.size:1);$('fNext').value=c?c.next:today();
  $('fDel').hidden=!c;$('fDel').textContent='Delete this chore';$('fDel').dataset.arm='';$('sheet').classList.add('on');setTimeout(()=>$('fName').focus(),50)}
-$('form').addEventListener('submit',e=>{e.preventDefault();const v={name:$('fName').value.trim()||'A chore',kind:$('fKind').value,every:+$('fEvery').value,size:+$('fSize').value,next:$('fNext').value||today()};
+$('form').addEventListener('submit',e=>{e.preventDefault();const v={name:$('fName').value.trim()||'A chore',kind:$('fKind').value,every:$('fEvery').value==='c'?Math.max(1,Math.min(365,Math.round(+$('fN').value)||1)):+$('fEvery').value,size:+$('fSize').value,next:$('fNext').value||today()};
  if(editing)Object.assign(S.chores.find(x=>x.id===editing),v);else S.chores.push(Object.assign({id:uid()},v));$('sheet').classList.remove('on');save()});
+$('fEvery').onchange=()=>{$('fCustomL').hidden=$('fEvery').value!=='c'};
 $('fCancel').onclick=()=>$('sheet').classList.remove('on');
 $('fDel').onclick=()=>{const b=$('fDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}S.chores=S.chores.filter(x=>x.id!==editing);$('sheet').classList.remove('on');save()};
 $('addBtn').onclick=()=>openForm(null);
