@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hedge Witch Chores</title>
+<meta name="claude:search" content="A cozy chore game for your phone. You play a hedge witch: each chore is a little Grime monster you banish, earning ingredients to bake treats and brew potions for a leafy familiar that levels up and learns tricks. Like a gentle habit tracker or a virtual pet that never dies; neglect just makes the cottage dusty.">
+<meta name="theme-color" content="#2f4a36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cozy, gentle, a little silly; never guilt.
+   IDEA: a hedge witch's cottage hearth, with a bestiary of chore monsters.
+   PICTURE: the familiar in its hearth nook, getting dusty or glowing.
+   COLOUR and TYPE: moss green field, honey and rose accents; Fredoka + Nunito.
+   LAYOUT: phone first, scene on top, today's monsters below, tab bar at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#eef2e2,#131b15);--ink:light-dark(#1f2a20,#e8eedc);--card:light-dark(#fbfcf6,#1d2920);--line:light-dark(#d6dfc6,#2c3b2f);--mute:light-dark(#5c6b58,#9fb09a);--moss:#2f4a36;--honey:#f2b84b;--rose:#e8708a;--leaf:#7cbf6a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--line);font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.pri{background:var(--honey);color:#2a1d05}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:var(--moss);color:#f3f6ea}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 6px;max-width:640px;margin:0 auto}
+.top h1{font-size:22px}.top small{opacity:.75;font-size:13px}
+.scene{max-width:640px;margin:0 auto;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 16px;max-width:640px;margin:0 auto}
+.chip{background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;flex:1 1 120px;align-self:center}
+.bar i{display:block;height:100%;background:var(--honey);border-radius:9px;transition:width .6s}
+.mood{padding:0 16px;max-width:640px;margin:0 auto;font-size:15px;opacity:.9}
+section{padding:22px 0 6px}
+section h2{font-size:24px;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.list{display:grid;gap:10px}
+.mon{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
+.mon svg{width:56px;height:56px}
+.mon b{display:block;font-size:16px}.mon span{color:var(--mute);font-size:13px}
+.mon.poof{animation:poof .55s ease-in forwards}
+@keyframes poof{40%{transform:scale(1.06) rotate(-2deg)}100%{transform:scale(.6);opacity:0}}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:18px;text-align:center;color:var(--mute)}
+details summary{cursor:pointer;font-weight:800;padding:10px 0;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ing{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.ing svg{width:40px;height:40px}.ing b{display:block;font-size:22px;font-family:Fredoka}.ing span{font-size:13px;color:var(--mute)}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.rec span{color:var(--mute);font-size:13px;display:block}
+button:disabled{opacity:.45;cursor:default}
+.trick{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.trick.locked{color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:180px;background:none;border-radius:12px;font-family:Fredoka;font-weight:600;font-size:16px}
+nav button[aria-current=true]{background:var(--line)}
+.sheet{position:fixed;inset:0;background:rgba(10,16,11,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet form{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:92vh;overflow:auto}
+label{display:grid;gap:4px;font-weight:800;font-size:14px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px;width:100%}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--moss);color:#f3f6ea;padding:12px 18px;border-radius:16px;font-weight:700;opacity:0;transition:.3s;z-index:8;width:max-content;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.note{font-size:13px;color:var(--mute);margin:10px 0}
+.fam{transform-box:fill-box;transform-origin:50% 100%}
+.a-spin{animation:spin .9s ease-in-out}.a-hop{animation:hop .8s ease-out}.a-wig{animation:wig .8s ease-in-out}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hop{30%{transform:translateY(-26px) scale(1.05,.95)}60%{transform:translateY(0) scale(1.1,.9)}}
+@keyframes wig{20%,60%{transform:rotate(-8deg)}40%,80%{transform:rotate(8deg)}}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.ff{animation:ff 2.4s ease-in-out infinite alternate}
+@keyframes ff{to{transform:translate(8px,-10px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div><h1 id="title">The Hearth</h1><small id="sync">Saving on this phone</small></div><button id="setBtn" style="background:rgba(255,255,255,.14);color:#f3f6ea" aria-label="Settings">Settings</button></div>
+  <div class="scene" id="scene"></div>
+  <p class="mood" id="mood"></p>
+  <div class="stats" id="stats"></div>
+</header>
+<main class="wrap">
+  <div id="v-hearth">
+    <section><h2>Grime lurking today</h2><p class="sub">Tap Banish when the chore is done.</p><div class="list" id="today"></div>
+    <details><summary id="soonSum">Coming up</summary><div class="list" id="soon"></div></details></section>
+  </div>
+  <div id="v-chores" hidden>
+    <section><div class="row" style="justify-content:space-between"><h2>Bestiary</h2><button class="pri" id="addBtn">Add a chore</button></div>
+    <p class="sub">Every chore and how often its monster comes back. Tap one to change it.</p><div class="list" id="all"></div>
+    <p class="note">The starting chores, how often they repeat, and the rewards are my guesses. Change anything.</p></section>
+  </div>
+  <div id="v-pantry" hidden>
+    <section><h2>Pantry</h2><p class="sub">Ingredients dropped by banished Grime.</p><div class="grid3" id="ings"></div></section>
+    <section><h2>Bake and brew</h2><p class="sub" id="shieldLine"></p><div class="list" id="recipes"></div></section>
+    <section><h2 id="trickTitle">Tricks</h2><p class="sub">Your familiar learns a new trick as it levels up.</p><div id="tricks"></div></section>
+  </div>
+</main>
+<nav><button data-v="hearth" aria-current="true">Hearth</button><button data-v="chores">Chores</button><button data-v="pantry">Pantry</button></nav>
+
+<div class="sheet" id="sheet"><form id="form">
+  <h2 id="fTitle">New chore</h2>
+  <label>Chore<input id="fName" required maxlength="40" placeholder="Wash the dishes"></label>
+  <label>Grime monster<select id="fKind"></select></label>
+  <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label>Comes back<select id="fEvery"><option value="0">Just once</option><option value="1">Every day</option><option value="2">Every 2 days</option><option value="3">Every 3 days</option><option value="4">Every 4 days</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option></select></label>
+    <label>Size<select id="fSize"><option value="1">Small</option><option value="2">Medium</option><option value="3">Big</option></select></label>
+  </div>
+  <label>Next due<input id="fNext" type="date"></label>
+  <div class="row"><button class="pri" type="submit" style="flex:1">Save</button><button type="button" id="fCancel">Cancel</button></div>
+  <button type="button" id="fDel" style="background:none;color:var(--rose)">Delete this chore</button>
+</form></div>
+
+<div class="sheet" id="sheet2"><form id="form2">
+  <h2>Settings</h2>
+  <label>Familiar's name<input id="sFam" maxlength="20"></label>
+  <label>Your witch name<input id="sWitch" maxlength="24" placeholder="Hedge Witch"></label>
+  <div class="row"><button class="pri" type="submit" style="flex:1">Save</button><button type="button" id="sCancel">Close</button></div>
+  <p class="note">Your progress belongs to you. Anyone else who opens this page gets their own familiar and chores.</p>
+  <button type="button" id="sReset" style="background:none;color:var(--rose)">Start over from scratch</button>
+</form></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KINDS={
+ dishes:{m:'Sudsnapper',c:'#6fb7d6',f:'bub'},laundry:{m:'Sock Wraith',c:'#b9a6e0',f:'ghost'},trash:{m:'Bin Troll',c:'#8f9f5e',f:'horn'},
+ floors:{m:'Crumb Imp',c:'#d39a5e',f:'horn'},bathroom:{m:'Mildew Murk',c:'#5fa893',f:'drip'},tidy:{m:'Clutter Hob',c:'#e0a3b8',f:'ear'},
+ dust:{m:'Fuzz Specter',c:'#a3a3b8',f:'fuzz'},bed:{m:'Sheet Ghoul',c:'#d9d2ee',f:'ghost'},plants:{m:'Wilt Wisp',c:'#a8c66c',f:'wisp'},
+ kitchen:{m:'Grease Gremlin',c:'#e2b84a',f:'ear'},other:{m:'Grime Blob',c:'#9aa27a',f:''}};
+const ING={moonmint:{n:'Moonmint',c:'#8fd6c0'},honeycomb:{n:'Honeycomb',c:'#f2b84b'},emberberry:{n:'Emberberry',c:'#e8708a'}};
+const TRICKS=[{lv:2,n:'Twirl',a:'a-spin'},{lv:3,n:'Happy hop',a:'a-hop'},{lv:4,n:'Wears a toadstool hat',a:'a-wig'},{lv:5,n:'Calls fireflies',a:'a-hop'},{lv:7,n:'Sweeping dance',a:'a-wig'},{lv:10,n:'Moon twirl',a:'a-spin'}];
+const RECIPES=[
+ {id:'biscuit',n:'Honey biscuit',d:'A treat. +25 xp and a happy hop.',cost:{honeycomb:2}},
+ {id:'shield',n:'Streak Shield potion',d:'Covers one lazy day so your streak keeps going.',cost:{moonmint:2,emberberry:1}},
+ {id:'glow',n:'Glow draught',d:'Your familiar glows softly for the rest of today.',cost:{emberberry:3}},
+ {id:'stew',n:'Cozy stew',d:'A big meal. +60 xp.',cost:{moonmint:2,honeycomb:2,emberberry:2}}];
+
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ds(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
+
+function starter(){const t=today();const c=(name,kind,every,size,off=0)=>({id:uid(),name,kind,every,size,next:addD(t,off)});
+ return{v:1,witch:'',fam:{name:'Pip',xp:0,glow:null},pantry:{moonmint:1,honeycomb:2,emberberry:1},shields:0,streak:{n:0,last:null},lastDone:null,log:[],updated:null,
+ chores:[c('Wash the dishes','dishes',1,1),c('Make the bed','bed',1,1),c('Wipe the counters','kitchen',1,1),c('Tidy the living room','tidy',2,1,1),
+ c('Take out the trash','trash',3,1,1),c('Do a load of laundry','laundry',4,2),c('Water the plants','plants',4,1,2),c('Vacuum or sweep','floors',7,2,2),
+ c('Clean the bathroom','bathroom',7,3,3),c('Dust the shelves','dust',14,2,5),c('Change the sheets','bed',14,2,6),c('Clean out the fridge','kitchen',30,3,10)]}}
+
+const KEY='hedgewitch.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.chores)S=starter();
+let ref=null,cloud=false,busy=false,again=false;
+
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.updated=Date.now();localSave();push();render()}
+async function push(){if(!cloud||!ref)return;if(busy){again=true;return}busy=true;
+ try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){$('sync').textContent='Saved on this phone (cloud save failed)'}
+ busy=false;if(again){again=false;push()}}
+async function initCloud(){
+ if(!window.claude||!window.claude.use)return;
+ try{const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;
+  const id=await user.id();ref=db.collection('data/users/'+id).doc('save');
+  const snap=await ref.get();
+  if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));
+   if(r&&r.chores&&(!S.updated||(r.updated||0)>=S.updated)){S=r;localSave()}cloud=true;if(S!==r)push()}
+  else if(!(snap.metadata&&snap.metadata.fromCache)){cloud=true;if(S.updated)push()}
+  if(cloud)$('sync').textContent='Saved to your account';render()}catch(e){}}
+
+function level(xp){let L=1,need=40;while(xp>=need){xp-=need;L++;need=40+20*(L-1)}return{L,into:xp,need}}
+function moodOf(){if(!S.lastDone)return 0;const g=diff(S.lastDone,today());return g<=0?0:g===1?1:g<=3?2:3}
+const MOODS=[['Cozy','is curled up by the fire, toasty and pleased with you.'],['Content','is humming to itself. All is well.'],['A bit dusty','sneezed. A little Grime is creeping in, no rush.'],['Sleepy and dusty','is napping under a light layer of dust. One small chore will perk it right up.']];
+function streakShown(){const s=S.streak;if(!s.last)return 0;const g=diff(s.last,today());if(g<=1)return s.n;if(S.shields>=g-1)return s.n;return 0}
+
+function monSVG(kind){const k=KINDS[kind]||KINDS.other,c=k.c;let x='';
+ if(k.f==='horn')x='<path d="M18 16l-4-12 11 8zM46 16l4-12-11 8z" fill="#5b4a3a"/>';
+ if(k.f==='ear')x='<path d="M10 26L2 12l16 6zM54 26l8-14-16 6z" fill="'+c+'"/>';
+ if(k.f==='bub')x='<circle cx="50" cy="8" r="5" fill="#fff" opacity=".8"/><circle cx="58" cy="18" r="3" fill="#fff" opacity=".7"/><circle cx="12" cy="10" r="3.5" fill="#fff" opacity=".7"/>';
+ if(k.f==='drip')x='<path d="M44 52c0 4 3 7 3 10a3 3 0 0 1-6 0c0-3 3-6 3-10z" fill="'+c+'"/>';
+ if(k.f==='wisp')x='<path d="M32 10c-6-4-4-10 0-10 2 4 8 4 4 10z" fill="'+c+'"/>';
+ if(k.f==='fuzz')x='<g fill="'+c+'"><circle cx="9" cy="24" r="5"/><circle cx="55" cy="24" r="5"/><circle cx="20" cy="9" r="5"/><circle cx="44" cy="9" r="5"/></g>';
+ const bottom=k.f==='ghost'?'v18c0 3-3 4-5 2l-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4c-2 2-5 1-5-2V34':'v12c0 6-5 10-12 10H20c-7 0-12-4-12-10V34';
+ return '<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'<path d="M32 8c14 0 24 11 24 26'+bottom+'C8 19 18 8 32 8z" fill="'+c+'"/><path d="M32 8c14 0 24 11 24 26v4C50 22 40 16 26 16 18 16 12 20 9 26 12 16 21 8 32 8z" fill="#fff" opacity=".22"/>'+
+ '<ellipse cx="24" cy="32" rx="5" ry="6" fill="#fff"/><ellipse cx="40" cy="32" rx="5" ry="6" fill="#fff"/><circle cx="25" cy="33" r="3" fill="#1d1d24"/><circle cx="39" cy="33" r="3" fill="#1d1d24"/>'+
+ '<path d="M18 24l10 4M46 24l-10 4" stroke="#1d1d24" stroke-width="2.5" stroke-linecap="round"/><path d="M26 44q6-4 12 0" stroke="#1d1d24" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>'}
+function ingSVG(k){const c=ING[k].c;
+ if(k==='moonmint')return '<svg viewBox="0 0 40 40"><path d="M20 36C8 30 6 16 20 4c14 12 12 26 0 32z" fill="'+c+'"/><path d="M20 34V10" stroke="#2f4a36" stroke-width="2"/></svg>';
+ if(k==='honeycomb')return '<svg viewBox="0 0 40 40"><path d="M12 6h16l8 14-8 14H12L4 20z" fill="'+c+'"/><path d="M15 12h10l5 8-5 8H15l-5-8z" fill="#fff" opacity=".35"/></svg>';
+ return '<svg viewBox="0 0 40 40"><circle cx="14" cy="24" r="9" fill="'+c+'"/><circle cx="26" cy="22" r="9" fill="'+c+'"/><path d="M20 14q2-8 8-10" stroke="#2f4a36" stroke-width="2.5" fill="none"/><circle cx="11" cy="21" r="2" fill="#fff" opacity=".6"/></svg>'}
+
+function sceneSVG(){const md=moodOf(),L=level(S.fam.xp).L,t=today(),glow=S.fam.glow===t,sleepy=md>=3;
+ const lid=sleepy?'<rect x="-30" y="-22" width="60" height="12" fill="#6aae5a"/>':md===2?'<rect x="-30" y="-24" width="60" height="7" fill="#6aae5a"/>':'';
+ const mouth=md>=2?'<path d="M-6 12h12" stroke="#2a3a26" stroke-width="3" stroke-linecap="round"/>':'<path d="M-8 9q4 6 8 0q4 6 8 0" stroke="#2a3a26" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ const hat=L>=4?'<g transform="translate(14 -50) rotate(14)"><path d="M-20 4q20-30 40 0z" fill="#d9465f"/><circle cx="-8" cy="-4" r="3" fill="#fff"/><circle cx="6" cy="-8" r="2.5" fill="#fff"/><rect x="-6" y="3" width="12" height="7" rx="3" fill="#f3ead2"/></g>':'';
+ let dust='';if(md>=2){for(let i=0;i<(md===3?14:7);i++)dust+='<circle cx="'+(40+((i*83)%290))+'" cy="'+(20+((i*47)%170))+'" r="'+(1.5+(i%3))+'" fill="#c9c3b0" opacity=".6"/>'}
+ const web=md>=2?'<path d="M0 0L60 0M0 0L0 60M0 0L50 45M0 0L25 58M0 0L58 22M12 0Q10 10 0 12M28 0Q24 22 0 28M46 0Q40 36 0 46" stroke="#e8e4d6" stroke-width="1.2" fill="none" opacity=".7"/>':'';
+ let ff='';if(L>=5||glow){for(let i=0;i<6;i++)ff+='<circle class="ff" style="animation-delay:'+(i*.4)+'s" cx="'+(110+i*28)+'" cy="'+(60+(i%3)*22)+'" r="2.5" fill="#ffe88a"/>'}
+ return '<svg viewBox="0 0 360 220" role="img" aria-label="Your familiar '+esc(S.fam.name)+' in the hearth nook">'+
+ '<defs><radialGradient id="fire" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><radialGradient id="gl"><stop offset="0" stop-color="#fff7b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff7b0" stop-opacity="0"/></radialGradient></defs>'+
+ '<rect width="360" height="220" fill="#2f4a36"/><rect y="168" width="360" height="52" fill="#5a4330"/><path d="M0 168h360" stroke="#3e2e21" stroke-width="3"/>'+
+ '<path d="M30 120V60a32 32 0 0 1 64 0v60z" fill="#1d2b3f"/><circle cx="72" cy="58" r="11" fill="#f6efc8"/><circle cx="77" cy="54" r="10" fill="#1d2b3f"/><circle cx="46" cy="50" r="1.6" fill="#fff"/><circle cx="56" cy="88" r="1.3" fill="#fff"/><circle cx="82" cy="96" r="1.5" fill="#fff"/><path d="M62 28v92M30 84h64" stroke="#5a4330" stroke-width="5"/><path d="M30 120V60a32 32 0 0 1 64 0v60z" fill="none" stroke="#5a4330" stroke-width="6"/>'+
+ '<rect x="250" y="70" width="96" height="6" rx="2" fill="#5a4330"/>'+
+ '<rect x="258" y="46" width="18" height="24" rx="5" fill="'+ING.moonmint.c+'"/><rect x="282" y="40" width="22" height="30" rx="6" fill="'+ING.honeycomb.c+'"/><rect x="310" y="50" width="16" height="20" rx="5" fill="'+ING.emberberry.c+'"/><rect x="261" y="42" width="12" height="5" rx="2" fill="#8a6a4a"/><rect x="286" y="36" width="14" height="5" rx="2" fill="#8a6a4a"/><rect x="313" y="46" width="10" height="5" rx="2" fill="#8a6a4a"/>'+
+ '<path d="M260 168v-40q0-18 18-18h40q18 0 18 18v40z" fill="#3e2e21"/><path d="M272 168v-30q0-12 12-12h28q12 0 12 12v30z" fill="#1a120c"/><ellipse cx="298" cy="160" rx="36" ry="30" fill="url(#fire)"/><path d="M286 166q-4-14 6-24q0 10 6 8q-2-12 8-18q-2 14 6 20q4 8-2 14z" fill="#f29a4b"/><path d="M292 166q0-8 6-12q2 6 6 6q2 4-2 6z" fill="#ffd27a"/>'+
+ web+'<ellipse cx="180" cy="186" rx="96" ry="18" fill="#c85a72"/><ellipse cx="180" cy="186" rx="80" ry="12" fill="none" stroke="#e8a0b0" stroke-width="2" stroke-dasharray="6 6"/>'+
+ (glow?'<circle cx="180" cy="140" r="80" fill="url(#gl)"/>':'')+
+ '<g transform="translate(180 178)"><g id="fam" class="fam"><g class="bob">'+
+ '<ellipse cx="-20" cy="0" rx="12" ry="6" fill="#4d8a40"/><ellipse cx="20" cy="0" rx="12" ry="6" fill="#4d8a40"/>'+
+ '<g transform="translate(0 -44)"><path d="M-44 -8l-20 -24 30 8zM44 -8l20 -24 -30 8z" fill="#5fa04f"/>'+
+ '<path d="M0 -40c30 0 48 18 48 42 0 22-20 36-48 36s-48-14-48-36c0-24 18-42 48-42z" fill="#7cbf6a"/><path d="M-40 10c4 16 20 24 40 24s36-8 40-24c-6 22-22 30-40 30s-34-8-40-30z" fill="#5fa04f"/>'+
+ '<path d="M0 -40v-14" stroke="#4d8a40" stroke-width="3"/><path d="M0 -52q-14-10-18 0q8 6 18 0zM0 -52q14-12 20-2q-8 8-20 2z" fill="#9bd47f"/>'+
+ '<ellipse cx="-16" cy="-6" rx="9" ry="11" fill="#1f2a20"/><ellipse cx="16" cy="-6" rx="9" ry="11" fill="#1f2a20"/><circle cx="-13" cy="-10" r="3.5" fill="#fff"/><circle cx="19" cy="-10" r="3.5" fill="#fff"/>'+
+ '<g transform="translate(0 6)">'+lid+'</g><ellipse cx="-30" cy="8" rx="7" ry="4" fill="#f2a0a8" opacity=".7"/><ellipse cx="30" cy="8" rx="7" ry="4" fill="#f2a0a8" opacity=".7"/>'+mouth+hat+'</g></g></g></g>'+dust+ff+'</svg>'}
+
+function render(){const t=today(),lv=level(S.fam.xp),md=moodOf(),st=streakShown();
+ $('title').textContent=S.witch?S.witch+"'s Hearth":'The Hearth';
+ $('scene').innerHTML=sceneSVG();
+ $('mood').innerHTML='<b>'+esc(S.fam.name)+'</b> '+MOODS[md][1];
+ $('stats').innerHTML='<span class="chip">Level '+lv.L+'</span><span class="bar" title="xp"><i style="width:'+Math.round(lv.into/lv.need*100)+'%"></i></span><span class="chip">'+lv.into+' / '+lv.need+' xp</span><span class="chip">'+MOODS[md][0]+'</span><span class="chip">Streak '+st+(st===1?' day':' days')+'</span>'+(S.shields?'<span class="chip">Shields '+S.shields+'</span>':'');
+ const due=S.chores.filter(c=>c.next<=t).sort((a,b)=>a.next<b.next?-1:1);
+ const soon=S.chores.filter(c=>c.next>t).sort((a,b)=>a.next<b.next?-1:1);
+ const card=(c,early)=>{const k=KINDS[c.kind]||KINDS.other,late=diff(c.next,t);
+  const when=early?(diff(t,c.next)===1?'Tomorrow':'In '+diff(t,c.next)+' days'):late>0?'Lurking for '+late+(late===1?' day':' days'):'Showed up today';
+  return '<div class="mon" data-id="'+c.id+'">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+when+'</span></div><button class="'+(early?'':'pri')+'" data-ban="'+c.id+'">'+(early?'Do early':'Banish')+'</button></div>'};
+ $('today').innerHTML=due.length?due.map(c=>card(c,false)).join(''):'<div class="empty">No Grime in sight. '+esc(S.fam.name)+' is very proud of you.</div>';
+ $('soonSum').textContent='Coming up ('+soon.length+')';
+ $('soon').innerHTML=soon.slice(0,12).map(c=>card(c,true)).join('')||'<div class="empty">Nothing scheduled.</div>';
+ $('all').innerHTML=S.chores.slice().sort((a,b)=>a.next<b.next?-1:1).map(c=>{const k=KINDS[c.kind]||KINDS.other;
+  return '<button class="mon" style="text-align:left;font-weight:400;min-height:0" data-edit="'+c.id+'">'+monSVG(c.kind)+'<div><b>'+esc(c.name)+'</b><span>'+esc(k.m)+' · '+(c.every?(c.every===1?'every day':'every '+c.every+' days'):'just once')+' · '+['','small','medium','big'][c.size]+'</span></div><span>'+(c.next<=t?'Due':esc(c.next.slice(5).replace('-','/')))+'</span></button>'}).join('')||'<div class="empty">No chores yet. Add one!</div>';
+ $('ings').innerHTML=Object.keys(ING).map(k=>'<div class="ing">'+ingSVG(k)+'<b>'+(S.pantry[k]||0)+'</b><span>'+ING[k].n+'</span></div>').join('');
+ $('shieldLine').textContent=S.shields?'You have '+S.shields+' Streak Shield'+(S.shields>1?'s':'')+'. They get used up on their own if you skip a day.':'Spend ingredients on treats and potions.';
+ $('recipes').innerHTML=RECIPES.map(r=>{const ok=Object.entries(r.cost).every(([k,n])=>(S.pantry[k]||0)>=n);
+  return '<div class="rec"><div><b>'+r.n+'</b><span>'+r.d+'</span><span>Costs '+Object.entries(r.cost).map(([k,n])=>n+' '+ING[k].n).join(', ')+'</span></div><button class="pri" data-rec="'+r.id+'" '+(ok?'':'disabled')+'>Make</button></div>'}).join('');
+ $('trickTitle').textContent=S.fam.name+"'s tricks";
+ $('tricks').innerHTML=TRICKS.map(tr=>lv.L>=tr.lv?'<div class="trick"><span>'+tr.n+'</span><button data-trick="'+tr.a+'">Show me</button></div>':'<div class="trick locked"><span>'+tr.n+'</span><span>Level '+tr.lv+'</span></div>').join('')}
+
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function anim(cls){const f=document.getElementById('fam');if(!f)return;f.classList.remove('a-spin','a-hop','a-wig');void f.getBBox();f.classList.add(cls)}
+
+function banish(id){const c=S.chores.find(x=>x.id===id);if(!c)return;const t=today(),before=level(S.fam.xp).L;
+ const got={};for(let i=0;i<c.size;i++){const k=Object.keys(ING)[Math.floor(Math.random()*3)];got[k]=(got[k]||0)+1;S.pantry[k]=(S.pantry[k]||0)+1}
+ const xp=10*c.size+5;S.fam.xp+=xp;let msg=(KINDS[c.kind]||KINDS.other).m+' banished! +'+xp+' xp, '+Object.entries(got).map(([k,n])=>'+'+n+' '+ING[k].n).join(', ');
+ const s=S.streak;if(s.last!==t){const g=s.last?diff(s.last,t):99;
+  if(g===1)s.n++;else if(g>1&&g<99&&S.shields>=g-1){S.shields-=g-1;s.n++;msg+='. A Streak Shield saved your streak!'}else s.n=1;s.last=t}
+ S.lastDone=t;S.log.unshift({d:t,n:c.name});S.log=S.log.slice(0,60);
+ if(c.every)c.next=addD(t,c.every);else S.chores=S.chores.filter(x=>x!==c);
+ const after=level(S.fam.xp).L;if(after>before){const nt=TRICKS.find(tr=>tr.lv===after);msg=S.fam.name+' reached level '+after+'!'+(nt?' New trick: '+nt.n+'.':'')}
+ const el=document.querySelector('.mon[data-id="'+id+'"]');if(el)el.classList.add('poof');
+ setTimeout(()=>{save();anim(after>before?'a-spin':'a-hop')},el?500:0);toast(msg)}
+
+function make(id){const r=RECIPES.find(x=>x.id===id);if(!Object.entries(r.cost).every(([k,n])=>(S.pantry[k]||0)>=n))return;
+ Object.entries(r.cost).forEach(([k,n])=>S.pantry[k]-=n);let a='a-hop';
+ if(id==='biscuit'){S.fam.xp+=25;toast(S.fam.name+' munched the biscuit. +25 xp')}
+ if(id==='stew'){S.fam.xp+=60;toast(S.fam.name+' is stuffed and happy. +60 xp');a='a-wig'}
+ if(id==='shield'){S.shields++;toast('Streak Shield brewed. Take a lazy day sometime!')}
+ if(id==='glow'){S.fam.glow=today();toast(S.fam.name+' is glowing!');a='a-spin'}
+ save();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>anim(a),300)}
+
+let editing=null;
+$('fKind').innerHTML=Object.entries(KINDS).map(([k,v])=>'<option value="'+k+'">'+v.m+' ('+({dishes:'dishes',laundry:'laundry',trash:'trash',floors:'floors',bathroom:'bathroom',tidy:'tidying',dust:'dusting',bed:'bed',plants:'plants',kitchen:'kitchen',other:'anything'})[k]+')</option>').join('');
+function openForm(c){editing=c?c.id:null;$('fTitle').textContent=c?'Change chore':'New chore';$('fName').value=c?c.name:'';$('fKind').value=c?c.kind:'other';
+ $('fEvery').value=String(c?c.every:7);if($('fEvery').value==='')$('fEvery').value='7';$('fSize').value=String(c?c.size:1);$('fNext').value=c?c.next:today();
+ $('fDel').hidden=!c;$('fDel').textContent='Delete this chore';$('fDel').dataset.arm='';$('sheet').classList.add('on');setTimeout(()=>$('fName').focus(),50)}
+$('form').addEventListener('submit',e=>{e.preventDefault();const v={name:$('fName').value.trim()||'A chore',kind:$('fKind').value,every:+$('fEvery').value,size:+$('fSize').value,next:$('fNext').value||today()};
+ if(editing)Object.assign(S.chores.find(x=>x.id===editing),v);else S.chores.push(Object.assign({id:uid()},v));$('sheet').classList.remove('on');save()});
+$('fCancel').onclick=()=>$('sheet').classList.remove('on');
+$('fDel').onclick=()=>{const b=$('fDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}S.chores=S.chores.filter(x=>x.id!==editing);$('sheet').classList.remove('on');save()};
+$('addBtn').onclick=()=>openForm(null);
+$('setBtn').onclick=()=>{$('sFam').value=S.fam.name;$('sWitch').value=S.witch;$('sReset').textContent='Start over from scratch';$('sReset').dataset.arm='';$('sheet2').classList.add('on')};
+$('sCancel').onclick=()=>$('sheet2').classList.remove('on');
+$('form2').addEventListener('submit',e=>{e.preventDefault();S.fam.name=$('sFam').value.trim()||'Pip';S.witch=$('sWitch').value.trim();$('sheet2').classList.remove('on');save()});
+$('sReset').onclick=()=>{const b=$('sReset');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again: this erases everything';return}S=starter();$('sheet2').classList.remove('on');save()};
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)s.classList.remove('on')}));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ban],[data-rec],[data-trick],[data-edit],nav button');if(!b)return;
+ if(b.dataset.ban)banish(b.dataset.ban);else if(b.dataset.rec)make(b.dataset.rec);
+ else if(b.dataset.trick){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>anim(b.dataset.trick),300)}
+ else if(b.dataset.edit)openForm(S.chores.find(x=>x.id===b.dataset.edit));
+ else if(b.dataset.v){document.querySelectorAll('nav button').forEach(n=>n.setAttribute('aria-current',n===b));['hearth','chores','pantry'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v);window.scrollTo({top:0})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+render();initCloud();
+}
+</script>
+</body>
+</html>
