@@ -58,6 +58,14 @@ details summary{cursor:pointer;font-weight:800;padding:10px 0;color:var(--mute)}
 .rec span{color:var(--mute);font-size:13px;display:block}
 button:disabled{opacity:.45;cursor:default}
 .nook{border-radius:20px;overflow:hidden;margin-top:6px}.nook svg{display:block;width:100%;height:auto}
+.nookwrap{position:relative}#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:20px}
+#fx .treat{position:absolute;width:16%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}#fx .treat svg{width:100%;height:100%;display:block}
+#fx .bounce{animation:tb .9s ease-in-out infinite}@keyframes tb{50%{transform:translate(-50%,-64%)}}
+#fx .pill{position:absolute;transform:translateX(-50%);background:rgba(251,252,246,.95);color:#1f2a20;font-weight:800;padding:6px 14px;border-radius:99px;font-size:14px;white-space:nowrap}
+#fx .txt{position:absolute;font-family:Fredoka;font-weight:700;text-shadow:0 2px 0 rgba(31,42,32,.7);white-space:nowrap}#fx .crumb{position:absolute;width:7px;height:7px;border-radius:50%}
+#fx .bubble{position:absolute;width:42%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(160,215,255,.9);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(140,200,255,.18) 60%,rgba(140,200,255,.05));transform:translate(-50%,-50%)}
+.a-twirl{animation:twirl .9s ease-in-out}@keyframes twirl{20%{transform:translateY(-14px) scaleX(0)}45%{transform:translateY(-22px) scaleX(-1)}70%{transform:translateY(-14px) scaleX(0)}}
+.a-chomp{animation:chomp .9s ease-in-out}@keyframes chomp{0%,100%{transform:none}15%,45%,75%{transform:scale(1.08,.88)}30%,60%,90%{transform:scale(.96,1.06)}}
 .trick{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .trick.locked{color:var(--mute)}
 .day{min-width:44px;padding:0 10px}.day[aria-pressed=true]{background:var(--honey);color:#2a1d05}
@@ -110,7 +118,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;pad
     <p class="note">The starting chores, how often they repeat, and the rewards are my guesses. Change anything.</p></section>
   </div>
   <div id="v-pip" hidden>
-    <section><h2 id="nookTitle">Pip's nook</h2><div class="nook" id="nook"></div><p class="sub" id="mood" style="margin-top:10px"></p></section>
+    <section><h2 id="nookTitle">Pip's nook</h2><div class="nookwrap" id="nookwrap"><div class="nook" id="nook"></div><div id="fx"></div></div><p class="sub" id="mood" style="margin-top:10px"></p></section>
     <section><h2>Pantry</h2><p class="sub">Ingredients dropped by shooed Grime.</p><div class="grid3" id="ings"></div></section>
     <section><h2>Bake and brew</h2><p class="sub" id="shieldLine"></p><div class="list" id="recipes"></div></section>
     <section><h2 id="trickTitle">Tricks</h2><p class="sub">Your familiar learns a new trick as it levels up.</p><div id="tricks"></div></section>
@@ -523,12 +531,12 @@ function render(){const t=today(),lv=level(S.fam.xp),md=moodOf();buildMons();
  $('ings').innerHTML=Object.keys(ING).map(k=>'<div class="ing">'+ingSVG(k)+'<b>'+(S.pantry[k]||0)+'</b><span>'+ING[k].n+'</span></div>').join('');
  $('shieldLine').textContent=S.shields?'You have '+S.shields+' Streak Shield'+(S.shields>1?'s':'')+'. They get used up on their own if you skip a day.':'Spend ingredients on treats and potions.';
  $('recipes').innerHTML=RECIPES.map(r=>{const ok=Object.entries(r.cost).every(([k,n])=>(S.pantry[k]||0)>=n);
-  return '<div class="rec"><div><b>'+r.n+'</b><span>'+r.d+'</span><span>Costs '+Object.entries(r.cost).map(([k,n])=>n+' '+ING[k].n).join(', ')+'</span></div><button class="pri" data-rec="'+r.id+'" '+(ok?'':'disabled')+'>Make</button></div>'}).join('');
+  return '<div class="rec"><div><b>'+r.n+'</b><span>'+r.d+'</span><span>Costs '+Object.entries(r.cost).map(([k,n])=>n+' '+ING[k].n).join(', ')+'</span></div><button class="pri" data-rec="'+r.id+'" '+(ok&&!feeding?'':'disabled')+'>Make</button></div>'}).join('');
  $('trickTitle').textContent=S.fam.name+"'s tricks";
  $('tricks').innerHTML=TRICKS.map(tr=>lv.L>=tr.lv?'<div class="trick"><span>'+tr.n+'</span><button data-trick="'+tr.a+'">Show me</button></div>':'<div class="trick locked"><span>'+tr.n+'</span><span>Level '+tr.lv+'</span></div>').join('')}
 
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
-function anim(cls){const f=document.getElementById('fam');if(!f)return;f.classList.remove('a-spin','a-hop','a-wig');void f.getBBox();f.classList.add(cls)}
+function anim(cls){const f=document.getElementById('fam');if(!f)return;f.classList.remove('a-spin','a-hop','a-wig','a-chomp','a-twirl');void f.getBBox();f.classList.add(cls)}
 
 function banish(id,loud){const c=S.chores.find(x=>x.id===id);if(!c)return;c.put=0;const t=today(),before=level(S.fam.xp).L;
  const got={};for(let i=0;i<c.size;i++){const k=Object.keys(ING)[Math.floor(Math.random()*3)];got[k]=(got[k]||0)+1;S.pantry[k]=(S.pantry[k]||0)+1}
@@ -541,13 +549,34 @@ function banish(id,loud){const c=S.chores.find(x=>x.id===id);if(!c)return;c.put=
  const after=level(S.fam.xp).L;if(after>before){const nt=TRICKS.find(tr=>tr.lv===after);msg=S.fam.name+' reached level '+after+'!'+(nt?' New trick: '+nt.n+'.':'')}
  save();if(loud||after>before||/Shield/.test(msg))toast(msg);if(after>before)setTimeout(()=>{bubble={text:'I leveled up! Come see me in my nook!',until:performance.now()+3500}},1500);return{xp,got}}
 
-function make(id){const r=RECIPES.find(x=>x.id===id);if(!Object.entries(r.cost).every(([k,n])=>(S.pantry[k]||0)>=n))return;
- Object.entries(r.cost).forEach(([k,n])=>S.pantry[k]-=n);let a='a-hop';
- if(id==='biscuit'){S.fam.xp+=25;toast(S.fam.name+' munched the biscuit. +25 xp')}
- if(id==='stew'){S.fam.xp+=60;toast(S.fam.name+' is stuffed and happy. +60 xp');a='a-wig'}
- if(id==='shield'){S.shields++;toast('Streak Shield brewed. Take a lazy day sometime!')}
- if(id==='glow'){S.fam.glow=today();toast(S.fam.name+' is glowing!');a='a-spin'}
- save();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>anim(a),300)}
+let feeding=false;
+const TREAT_SVG={
+ biscuit:'<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="15" fill="#c98a45"/><circle cx="20" cy="20" r="14" fill="#e9b86a"/><circle cx="20" cy="20" r="11" fill="#f3cf86"/><path d="M9 15q5-5 11-1t11 0q1 5-2 6-2 1-3-1-2 4-4 1-3 5-5 0-3 2-4-1-3 1-4-4z" fill="#f2b84b"/><circle cx="15" cy="25" r="1.7" fill="#a8703a"/><circle cx="24" cy="27" r="1.7" fill="#a8703a"/><circle cx="27" cy="22" r="1.4" fill="#a8703a"/><circle cx="14" cy="13" r="2" fill="#fff" opacity=".5"/></svg>',
+ stew:'<svg viewBox="0 0 40 40"><path d="M14 10q-2-4 0-7M20 10q-2-4 0-7M26 10q-2-4 0-7" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/><path d="M4 18h32q-1 16-16 16T4 18z" fill="#c85a72"/><ellipse cx="20" cy="18" rx="16" ry="5" fill="#e8708a"/><ellipse cx="20" cy="18" rx="13" ry="3.6" fill="#b5703a"/><circle cx="15" cy="18" r="2" fill="#f2b84b"/><circle cx="22" cy="17.5" r="1.8" fill="#7cbf6a"/><circle cx="26" cy="19" r="1.6" fill="#e8708a"/></svg>',
+ shield:'<svg viewBox="0 0 40 40"><rect x="16" y="3" width="8" height="6" rx="2" fill="#8a6a4a"/><path d="M15 9h10v5q8 4 8 13a13 13 0 0 1-26 0q0-9 8-13z" fill="#8fc8f0"/><path d="M9 26a11 11 0 0 0 22 0z" fill="#4f9bd6"/><path d="M20 19l6 2v4q0 5-6 8-6-3-6-8v-4z" fill="#fff" opacity=".9"/><circle cx="14" cy="18" r="2" fill="#fff" opacity=".6"/></svg>',
+ glow:'<svg viewBox="0 0 40 40"><circle cx="20" cy="25" r="17" fill="#fff7b0" opacity=".45"/><rect x="16" y="3" width="8" height="6" rx="2" fill="#8a6a4a"/><path d="M15 9h10v5q8 4 8 13a13 13 0 0 1-26 0q0-9 8-13z" fill="#ffe88a"/><path d="M9 26a11 11 0 0 0 22 0z" fill="#f2b84b"/><path d="M20 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff"/></svg>'};
+function fxEl(cls,html,x,y,parent){const e=document.createElement('div');e.className=cls;e.innerHTML=html;e.style.left=x+'%';e.style.top=y+'%';(parent||$('fx')).appendChild(e);return e}
+function floatUp(html,x,y,col,delay,size){const e=fxEl('txt',html,x,y);e.style.color=col;e.style.fontSize=(size||22)+'px';e.style.opacity=0;
+ e.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-90%) scale(1)',offset:.2},{opacity:0,transform:'translate(calc(-50% + '+((Math.random()-.5)*40)+'px),-400%) scale(1.1)'}],{duration:1600,delay:delay||0,easing:'ease-out',fill:'forwards'});setTimeout(()=>e.remove(),1700+(delay||0))}
+function crumbs(x,y,col){for(let i=0;i<8;i++){const e=fxEl('crumb','',x,y);e.style.background=col;const a=Math.random()*Math.PI*2,d=30+Math.random()*40;
+ e.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+(Math.sin(a)*d*.6+30)+'px))',opacity:0}],{duration:700,delay:i*60,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'});setTimeout(()=>e.remove(),1300)}}
+const PX=50,PY=58;
+function feedShow(id,done){const fx=$('fx');fx.innerHTML='';window.scrollTo({top:0,behavior:'smooth'});
+ const tr=fxEl('treat',TREAT_SVG[id],14,82);let tossed=false,timer;
+ const finish=()=>{setTimeout(()=>{fx.innerHTML='';done()},1700)};
+ const eat=()=>{const potion=id==='shield'||id==='glow';
+  if(potion){anim('a-wig');floatUp('glug','56','40','#fff',0,18);floatUp('glug','44','44','#fff',350,18)}
+  else{anim('a-chomp');crumbs(PX,PY-4,id==='stew'?'#b5703a':'#e9b86a');floatUp('nom','58','42','#fff',0,18);floatUp('nom','42','46','#fff',300,18);floatUp('nom!','54','40','#fff',600,20)}
+  setTimeout(()=>{anim('a-hop');for(let i=0;i<5;i++)floatUp('♥',PX-14+i*7,PY-10,'#e8708a',i*120,20+((i*7)%3)*6);
+   if(id==='shield'){const b=fxEl('bubble','',PX,PY);b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.3},{opacity:1,offset:.75},{opacity:0,transform:'translate(-50%,-50%) scale(1.15)'}],{duration:1800,fill:'forwards'})}
+   const label={biscuit:'+25 xp',stew:'+60 xp',shield:'Streak Shield ready',glow:'Glowing!'}[id];floatUp(label,PX,PY-30,'#f2b84b',300,24);finish()},950)};
+ const toss=()=>{if(tossed)return;tossed=true;clearTimeout(timer);const pill=fx.querySelector('.pill');if(pill)pill.remove();tr.classList.remove('bounce');anim('a-twirl');
+  tr.animate([{left:'14%',top:'82%',transform:'translate(-50%,-50%) rotate(0deg) scale(1)'},{left:'32%',top:'10%',transform:'translate(-50%,-50%) rotate(320deg) scale(1)',offset:.5},{left:PX+'%',top:(PY-6)+'%',transform:'translate(-50%,-50%) rotate(640deg) scale(.45)'}],{duration:900,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{tr.remove();eat()}};
+ if(id==='stew'){tr.style.left='-12%';tr.style.top='86%';tr.animate([{left:'-12%'},{left:'40%'}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).onfinish=()=>{anim('a-hop');setTimeout(()=>{tr.animate([{opacity:1},{opacity:0,transform:'translate(-50%,-50%) scale(.8)'}],{duration:900,delay:200,fill:'forwards'});eat()},700)};return}
+ tr.classList.add('bounce');fxEl('pill','Tap to toss it to '+esc(S.fam.name)+'!',50,8);tr.addEventListener('click',toss);$('nookwrap').onclick=toss;timer=setTimeout(toss,6000)}
+function make(id){if(feeding)return;const r=RECIPES.find(x=>x.id===id);if(!Object.entries(r.cost).every(([k,n])=>(S.pantry[k]||0)>=n))return;
+ Object.entries(r.cost).forEach(([k,n])=>S.pantry[k]-=n);feeding=true;save();
+ feedShow(id,()=>{if(id==='biscuit')S.fam.xp+=25;if(id==='stew')S.fam.xp+=60;if(id==='shield')S.shields++;if(id==='glow')S.fam.glow=today();feeding=false;$('nookwrap').onclick=null;save()})}
 
 let editing=null;
 $('fKind').innerHTML=Object.entries(KINDS).map(([k,v])=>'<option value="'+k+'">'+v.m+' ('+({dishes:'dishes',laundry:'laundry',trash:'trash',floors:'floors',bathroom:'bathroom',tidy:'tidying',dust:'dusting',bed:'bed',plants:'plants',kitchen:'kitchen',other:'anything'})[k]+')</option>').join('');
